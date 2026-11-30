@@ -27,7 +27,7 @@ object BundledExtensions {
         val externalFiles = context.getExternalFilesDir(null)
         val pluginDirectory = File(externalFiles ?: context.filesDir, "plugins/DE-FLIX")
         if (!pluginDirectory.exists() && !pluginDirectory.mkdirs()) {
-            Log.e(TAG, "Could not create bundled plugin directory: \${pluginDirectory.absolutePath}")
+            Log.e(TAG, "Could not create bundled plugin directory: ${pluginDirectory.absolutePath}")
             return 0
         }
 
@@ -70,7 +70,7 @@ object BundledExtensions {
         if (loadedCount > 0) {
             MainActivity.afterPluginsLoadedEvent.invoke(true)
         }
-        Log.i(TAG, "Bundled extensions loaded: $loadedCount/\${bundledFiles.size}")
+        Log.i(TAG, "Bundled extensions loaded: $loadedCount/${bundledFiles.size}")
         return loadedCount
     }
 }
