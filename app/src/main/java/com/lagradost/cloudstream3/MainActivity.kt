@@ -823,6 +823,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_search,
                     R.id.navigation_library,
                     R.id.navigation_settings,
+                    R.id.navigation_provider_kellerkino,
+                    R.id.navigation_provider_einschaltenin,
+                    R.id.navigation_provider_ard,
+                    R.id.navigation_provider_arte,
+                    R.id.navigation_provider_zdf,
+                    R.id.navigation_provider_serienstream,
+                    R.id.navigation_provider_flixitv,
+                    R.id.navigation_provider_filmfrei24,
+                    R.id.navigation_provider_filmo,
+                    R.id.navigation_provider_hdfilme,
+                    R.id.navigation_provider_huhu,
+                    R.id.navigation_provider_moflix,
                 )) {
                     fromView.findViewById<View?>(focusView)?.nextFocusRightId = targetView
                 }
