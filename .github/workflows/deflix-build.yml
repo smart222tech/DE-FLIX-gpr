@@ -138,6 +138,23 @@ jobs:
           file='app/src/main/assets/bundled-plugins/FlixiTV.cs3'
           curl --fail --location --retry 3 'https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/FlixiTV.cs3' --output "$file"
           echo 'a03158b15d70809454d8445ab6b9c1013ed10b586fc4d5e2637169fffdbba600  '"$file" | sha256sum --check -
+      - name: Restore stable DE-FLIX debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: deflix-debug-keystore-v1
+
+      - name: Create stable debug signing key if missing
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - name: Build DE-FLIX APK
         run: |
           chmod +x ./gradlew
