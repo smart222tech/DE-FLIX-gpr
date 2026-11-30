@@ -46,12 +46,12 @@ jobs:
             [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
           )
 
-          for plugin in "\${!hashes[@]}"; do
-            file="app/src/main/assets/bundled-plugins/\${plugin}.cs3"
-            url="https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/\${plugin}.cs3"
-            echo "Downloading \${plugin}..."
+          for plugin in "${!hashes[@]}"; do
+            file="app/src/main/assets/bundled-plugins/${plugin}.cs3"
+            url="https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/${plugin}.cs3"
+            echo "Downloading ${plugin}..."
             curl --fail --location --retry 3 --retry-delay 2 "$url" --output "$file"
-            echo "\${hashes[$plugin]}  $file" | sha256sum --check -
+            echo "${hashes[$plugin]}  $file" | sha256sum --check -
           done
 
       - name: Build DE-FLIX APK
