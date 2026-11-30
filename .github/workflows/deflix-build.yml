@@ -1,0 +1,68 @@
+name: DE-FLIX Android build
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deflix-android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout DE-FLIX
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Download and verify the selected GermanProviders
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets/bundled-plugins
+
+          declare -A hashes=(
+            [ARD]="7ed6113b0f2cc76977a02db849cce534b702dc76a1712d74a776501ca5d4ea5a"
+            [Arte]="8b4e4168918b71d5c7461ea695a182c7f2499bb2fa72c58cb279aa3f3b49e86e"
+            [EinschaltenIn]="9f18ca2c8e4000a909d6856d3f8f3742966daeaf2ceb57e0a5982a385e3f9e80"
+            [FilmPalast]="2485822e57a38c55b31c51ac703d4168bea0a27c56fa1f863dd420df8c8e4667"
+            [KellerKino]="e2da14bfa24c683b7fbbd8f508342c709c5d0cfe1bb94e2588cd00bf787f35ee"
+            [Kinoger]="32adc2ee2f022452b0f80290390cb72427e602d2b48d4ff45a7047371768e409"
+            [Megakino]="940a258ecc565fe9871d525a16de5ad6f101bc98b1a679c31760ae175036ef84"
+            [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
+          )
+
+          for plugin in "\${!hashes[@]}"; do
+            file="app/src/main/assets/bundled-plugins/\${plugin}.cs3"
+            url="https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/\${plugin}.cs3"
+            echo "Downloading \${plugin}..."
+            curl --fail --location --retry 3 --retry-delay 2 "$url" --output "$file"
+            echo "\${hashes[$plugin]}  $file" | sha256sum --check -
+          done
+
+      - name: Build DE-FLIX APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleStableDebug
+
+      - name: Upload DE-FLIX APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DE-FLIX-debug
+          path: app/build/outputs/apk/stable/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
