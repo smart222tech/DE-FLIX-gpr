@@ -86,6 +86,7 @@ import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable
 import com.lagradost.cloudstream3.network.initClient
+import com.lagradost.cloudstream3.plugins.BundledExtensions
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.PluginManager.___DO_NOT_CALL_FROM_A_PLUGIN_loadAllOnlinePlugins
 import com.lagradost.cloudstream3.plugins.PluginManager.loadSinglePlugin
@@ -1188,6 +1189,12 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         insecureApp.initClient(this, ignoreSSL = true)
 
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        settingsManager.edit {
+            putString(getString(R.string.locale_key), "de")
+            putStringSet(getString(R.string.provider_lang_key), setOf("de"))
+            putBoolean(getString(R.string.skip_startup_account_select_key), true)
+        }
+        setKey(HAS_DONE_SETUP_KEY, true)
 
         setLastError(this)
 
@@ -1398,6 +1405,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                         this@MainActivity,
                         false
                     )
+                }
+
+                ioSafe {
+                    BundledExtensions.install(this@MainActivity)
                 }
 
 // Add your channel creation here
@@ -2027,22 +2038,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             removeKey(USER_SELECTED_HOMEPAGE_API)
         }
 
-        try {
-            if (getKey<Boolean>(HAS_DONE_SETUP_KEY, false) != true) {
-                navController.navigate(R.id.navigation_setup_language)
-                // If no plugins bring up extensions screen
-            } else if (PluginManager.getPluginsOnline().isEmpty()
-                && PluginManager.getPluginsLocal().isEmpty()
-//                && PREBUILT_REPOSITORIES.isNotEmpty()
-            ) {
-                navController.navigate(
-                    R.id.navigation_setup_extensions,
-                    SetupFragmentExtensions.newInstance(false)
-                )
-            }
-        } catch (e: Exception) {
-            logError(e)
-        }
+        // DE-FLIX ships with its selected providers and German defaults.
+        // Never show the CloudStream first-run language or extension wizard.
+        setKey(HAS_DONE_SETUP_KEY, true)
 
 //        Used to check current focus for TV
 //        main {
