@@ -32,6 +32,13 @@ object BundledExtensions {
             return 0
         }
 
+        // Remove every user-added/old online repository and its downloaded plugins.
+        RepositoryManager.getRepositories().forEach { repository ->
+            RepositoryManager.removeRepository(context, repository)
+        }
+        PluginManager.getPluginsOnline().forEach { onlinePlugin ->
+            PluginManager.deletePlugin(File(onlinePlugin.filePath))
+        }
         // Remove extensions bundled by older DE-FLIX builds but no longer selected.
         val currentBundle = bundledFiles.toSet()
         pluginDirectory.listFiles()
