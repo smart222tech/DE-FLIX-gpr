@@ -179,6 +179,12 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US" \
               -keyalg RSA -keysize 2048 -validity 10000
           fi
+      - name: Save stable DE-FLIX debug signing key
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/.android/debug.keystore
+          key: deflix-debug-keystore-v2
+
       - name: Build DE-FLIX APK
         run: |
           chmod +x ./gradlew
