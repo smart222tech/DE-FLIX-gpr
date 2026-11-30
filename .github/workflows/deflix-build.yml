@@ -34,15 +34,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets/bundled-plugins
+          rm -f app/src/main/assets/bundled-plugins/*.cs3
 
           declare -A hashes=(
             [ARD]="7ed6113b0f2cc76977a02db849cce534b702dc76a1712d74a776501ca5d4ea5a"
             [Arte]="8b4e4168918b71d5c7461ea695a182c7f2499bb2fa72c58cb279aa3f3b49e86e"
             [EinschaltenIn]="9f18ca2c8e4000a909d6856d3f8f3742966daeaf2ceb57e0a5982a385e3f9e80"
-            [FilmPalast]="2485822e57a38c55b31c51ac703d4168bea0a27c56fa1f863dd420df8c8e4667"
             [KellerKino]="e2da14bfa24c683b7fbbd8f508342c709c5d0cfe1bb94e2588cd00bf787f35ee"
-            [Kinoger]="32adc2ee2f022452b0f80290390cb72427e602d2b48d4ff45a7047371768e409"
-            [Megakino]="940a258ecc565fe9871d525a16de5ad6f101bc98b1a679c31760ae175036ef84"
+            [Netzkino]="ad0dcc0bad379949e5bb339597e9faaf61515c7f14c109bd8bd544362cb40363"
             [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
           )
 
