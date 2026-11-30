@@ -32,6 +32,12 @@ object BundledExtensions {
             return 0
         }
 
+        // Remove local extensions outside DE-FLIX's curated bundle directory.
+        PluginManager.getPluginsLocal()
+            .filter { !File(it.filePath).absolutePath.startsWith(pluginDirectory.absolutePath + File.separator) }
+            .forEach { oldPlugin ->
+                PluginManager.deletePlugin(File(oldPlugin.filePath))
+            }
         // Remove every user-added/old online repository and its downloaded plugins.
         RepositoryManager.getRepositories().forEach { repository ->
             RepositoryManager.removeRepository(context, repository)
