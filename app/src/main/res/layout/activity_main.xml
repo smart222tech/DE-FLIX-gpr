@@ -19,13 +19,15 @@
             android:background="?attr/primaryGrayBackground"
             android:descendantFocusability="afterDescendants"
             app:itemIconTint="@color/item_select_color"
+            app:itemTextAppearanceActive="@style/DEFLIXNavigationRailLabel"
+            app:itemTextAppearanceInactive="@style/DEFLIXNavigationRailLabel"
             app:itemTextColor="@color/item_select_color"
             app:headerLayout="@layout/rail_header"
             app:labelVisibilityMode="unlabeled"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:menu="@menu/bottom_nav_menu"
-            app:menuGravity="center">
+            app:menu="@menu/side_nav_menu"
+            app:menuGravity="top">
 
             <include layout="@layout/rail_footer"/>
 

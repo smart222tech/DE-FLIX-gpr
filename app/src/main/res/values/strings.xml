@@ -27,7 +27,20 @@
     <string name="new_update_format" formatted="true">New update found!\n%1$s -&gt; %2$s</string>
     <string name="filler" formatted="true">Filler</string>
     <string name="duration_format" formatted="true">%d min</string>
-    <string name="app_name">DE-FLIX</string>
+    <string name="app_name">DE-FLIX GPR</string>
+    <string name="pvul_credit">Entwickelt / vibecodiert by PVUL</string>
+    <string name="source_kellerkino">KellerKino</string>
+    <string name="source_einschaltenin">EinschaltenIn</string>
+    <string name="source_ard">ARD</string>
+    <string name="source_arte">Arte</string>
+    <string name="source_zdf">ZDF</string>
+    <string name="source_serienstream">Serienstream</string>
+    <string name="source_flixitv">FlixiTV</string>
+    <string name="source_filmfrei24">FilmFrei24</string>
+    <string name="source_filmo">Filmo</string>
+    <string name="source_hdfilme">HDFilme</string>
+    <string name="source_huhu">Huhu.to</string>
+    <string name="source_moflix">Moflix</string>
     <string name="play_with_app_name">Play with DE-FLIX</string>
     <string name="title_home">Home</string>
     <string name="title_search">Search</string>
