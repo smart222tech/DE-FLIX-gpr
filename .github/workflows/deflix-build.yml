@@ -165,8 +165,8 @@ jobs:
       - name: Restore stable DE-FLIX debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: deflix-debug-keystore-v1
+          path: /home/runner/.android/debug.keystore
+          key: deflix-debug-keystore-v2
 
       - name: Create stable debug signing key if missing
         shell: bash
