@@ -42,6 +42,7 @@ jobs:
             [EinschaltenIn]="9f18ca2c8e4000a909d6856d3f8f3742966daeaf2ceb57e0a5982a385e3f9e80"
             [KellerKino]="e2da14bfa24c683b7fbbd8f508342c709c5d0cfe1bb94e2588cd00bf787f35ee"
             [Netzkino]="ad0dcc0bad379949e5bb339597e9faaf61515c7f14c109bd8bd544362cb40363"
+            [Serienstream]="c153da49787d03b50dcb70568bf70bf342927b3492cf90eab5d7912f1c19795b"
             [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
           )
 
