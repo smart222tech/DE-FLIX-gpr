@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.utils.DataStore.setKey
 import java.io.File
 
 /**
@@ -45,6 +46,7 @@ object BundledExtensions {
         PluginManager.getPluginsOnline().forEach { onlinePlugin ->
             PluginManager.deletePlugin(File(onlinePlugin.filePath))
         }
+        context.setKey(PLUGINS_KEY, emptyArray<PluginData>())
         // Remove extensions bundled by older DE-FLIX builds but no longer selected.
         val currentBundle = bundledFiles.toSet()
         pluginDirectory.listFiles()
