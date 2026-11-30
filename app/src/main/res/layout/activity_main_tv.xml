@@ -39,7 +39,7 @@
 
             app:headerLayout="@layout/rail_header"
             app:itemActiveIndicatorStyle="@style/CustomIndicator"
-            app:itemIconSize="24dp"
+            app:itemIconSize="20dp"
             app:itemIconTint="@color/item_select_color_tv"
             app:itemTextAppearanceActive="@style/DEFLIXNavigationRailLabel"
             app:itemTextAppearanceInactive="@style/DEFLIXNavigationRailLabel"
@@ -47,7 +47,7 @@
             app:itemMinHeight="0dp"
             app:itemPaddingBottom="0dp"
             app:itemPaddingTop="0dp"
-            app:itemSpacing="12dp"
+            app:itemSpacing="0dp"
             app:itemTextColor="@color/item_select_color_tv"
             app:labelVisibilityMode="labeled"
             app:layout_constraintStart_toStartOf="parent"
