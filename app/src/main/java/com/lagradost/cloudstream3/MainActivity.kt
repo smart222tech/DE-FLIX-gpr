@@ -587,7 +587,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     "Moflix" -> R.id.navigation_provider_moflix
                     else -> R.id.navigation_provider_kellerkino
                 }
-                navRailView.menu.findItem(providerMenuId)?.isChecked = true
+                navRailView.post {
+                    navRailView.menu.findItem(R.id.navigation_home)?.isChecked = false
+                    navRailView.menu.findItem(providerMenuId)?.isChecked = true
+                }
             }
 
             when (destination.id) {
@@ -800,16 +803,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
-        val targetView = when (destinationId) {
-            // Please note that if R.id.navigation_home is readded, then it will only take affect when
-            // navigation to home for the second time as onNavDestinationSelected will not get called
-            // when first loading up the app
-
-            // R.id.navigation_home -> R.id.home_preview_change_api
+        val targetView = when {
             providerName != null -> R.id.home_master_recycler
-            R.id.navigation_search -> R.id.main_search
-            R.id.navigation_library -> R.id.main_search
-            R.id.navigation_downloads -> R.id.download_appbar
+            destinationId == R.id.navigation_search -> R.id.main_search
+            destinationId == R.id.navigation_library -> R.id.main_search
+            destinationId == R.id.navigation_downloads -> R.id.download_appbar
             else -> null
         }
         if (targetView != null && isLayout(TV or EMULATOR)) {
