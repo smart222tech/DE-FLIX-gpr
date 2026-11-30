@@ -186,6 +186,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     private val nextMeta: Any? get() = viewModel.state.generatorState?.nextMeta
 
     private var isPlayerActive: AtomicBoolean = AtomicBoolean(false)
+    private var hasShownInitialSourcePicker: Boolean = false
     private var isNextEpisode: Boolean = false // this is used to reset the watch time
 
     private var preferredAutoSelectSubtitles: String? = null // null means do nothing, "" means none
@@ -1014,7 +1015,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             currentSelectedSubtitles = player.getCurrentPreferredSubtitle()
             //println("CURRENT SELECTED :$currentSelectedSubtitles of $currentSubs")
             context?.let { ctx ->
-                val isPlaying = player.getIsPlaying()
+                val isPlaying = player.getIsPlaying() || currentSelectedLink != null
                 player.handleEvent(CSPlayerEvent.Pause, PlayerEventSource.UI)
                 val currentSubtitles = sortSubs(viewModel.state.subtitles)
 
@@ -1626,6 +1627,13 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
         loadLink(firstAvailableLink, false)
         showPlayerMetadata()
+
+        // Let users choose between mirrors immediately after pressing Abspielen.
+        // If they cancel, the already selected first mirror continues playing.
+        if (!hasShownInitialSourcePicker && links.count { it.shouldUseLink } > 1) {
+            hasShownInitialSourcePicker = true
+            showMirrorsDialogue()
+        }
     }
 
     private fun showPlayerMetadata() {

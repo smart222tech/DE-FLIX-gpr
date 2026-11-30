@@ -102,7 +102,6 @@ import com.lagradost.cloudstream3.syncproviders.SyncAPI
 import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.SyncWatchType
 import com.lagradost.cloudstream3.ui.WatchType
-import com.lagradost.cloudstream3.ui.account.AccountHelper.showAccountSelectLinear
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_NAVIGATE_TO
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.library.LibraryViewModel
@@ -572,6 +571,25 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
              * the correct navigation item is selected so that it does not
              * highlight the wrong one in UI.
              */
+            if (destination.id == R.id.navigation_home) {
+                val providerMenuId = when (DataStoreHelper.currentHomePage) {
+                    "Kellerkino" -> R.id.navigation_provider_kellerkino
+                    "EinschaltenIn" -> R.id.navigation_provider_einschaltenin
+                    "ARD" -> R.id.navigation_provider_ard
+                    "Arte" -> R.id.navigation_provider_arte
+                    "ZDF" -> R.id.navigation_provider_zdf
+                    "Serienstream" -> R.id.navigation_provider_serienstream
+                    "FlixiTV" -> R.id.navigation_provider_flixitv
+                    "FilmFrei24" -> R.id.navigation_provider_filmfrei24
+                    "Filmo" -> R.id.navigation_provider_filmo
+                    "HDFilme" -> R.id.navigation_provider_hdfilme
+                    "Huhu" -> R.id.navigation_provider_huhu
+                    "Moflix" -> R.id.navigation_provider_moflix
+                    else -> R.id.navigation_provider_kellerkino
+                }
+                navRailView.menu.findItem(providerMenuId)?.isChecked = true
+            }
+
             when (destination.id) {
                 in listOf(
                     R.id.navigation_downloads,
@@ -753,10 +771,33 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         if (currentTime - lastNavTime < 400) return false
         lastNavTime = currentTime
 
-        val destinationId = item.itemId
+        val providerName = when (item.itemId) {
+            R.id.navigation_provider_kellerkino -> "Kellerkino"
+            R.id.navigation_provider_einschaltenin -> "EinschaltenIn"
+            R.id.navigation_provider_ard -> "ARD"
+            R.id.navigation_provider_arte -> "Arte"
+            R.id.navigation_provider_zdf -> "ZDF"
+            R.id.navigation_provider_serienstream -> "Serienstream"
+            R.id.navigation_provider_flixitv -> "FlixiTV"
+            R.id.navigation_provider_filmfrei24 -> "FilmFrei24"
+            R.id.navigation_provider_filmo -> "Filmo"
+            R.id.navigation_provider_hdfilme -> "HDFilme"
+            R.id.navigation_provider_huhu -> "Huhu"
+            R.id.navigation_provider_moflix -> "Moflix"
+            else -> null
+        }
+        if (providerName != null) DataStoreHelper.currentHomePage = providerName
+        val destinationId = if (providerName != null) R.id.navigation_home else item.itemId
 
-        // Check if we are already at the selected destination
-        if (navController.currentDestination?.id == destinationId) return false
+        // Re-selecting a provider while already on its catalogue reloads that catalogue.
+        if (navController.currentDestination?.id == destinationId) {
+            if (providerName != null) {
+                afterPluginsLoadedEvent.invoke(true)
+                item.isChecked = true
+                return true
+            }
+            return false
+        }
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
         val targetView = when (destinationId) {
@@ -765,6 +806,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // when first loading up the app
 
             // R.id.navigation_home -> R.id.home_preview_change_api
+            providerName != null -> R.id.home_master_recycler
             R.id.navigation_search -> R.id.main_search
             R.id.navigation_library -> R.id.main_search
             R.id.navigation_downloads -> R.id.download_appbar
@@ -801,6 +843,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
         return try {
             navController.navigate(destinationId, null, builder.build())
+            if (providerName != null) {
+                afterPluginsLoadedEvent.invoke(true)
+                item.isChecked = true
+            }
             navController.currentDestination?.matchDestination(destinationId) == true
         } catch (e: IllegalArgumentException) {
             Log.e("NavigationError", "Failed to navigate: ${e.message}")
@@ -1736,38 +1782,14 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             //noFocus(this)
 
-            val navProfileRoot = findViewById<LinearLayout>(R.id.nav_footer_root)
-
-            if (isLayout(TV or EMULATOR)) {
-                val navProfilePic = findViewById<ImageView>(R.id.nav_footer_profile_pic)
-                val navProfileCard = findViewById<CardView>(R.id.nav_footer_profile_card)
-
-                navProfileCard?.setOnClickListener {
-                    showAccountSelectLinear()
-                }
-
-                val homeViewModel =
-                    ViewModelProvider(this@MainActivity)[HomeViewModel::class.java]
-
-                observe(homeViewModel.currentAccount) { currentAccount ->
-                    if (currentAccount != null) {
-                        navProfilePic?.loadImage(
-                            currentAccount.image
-                        )
-                        navProfileRoot.isVisible = true
-                    } else {
-                        navProfileRoot.isGone = true
-                    }
-                }
-            } else {
-                navProfileRoot.isGone = true
-            }
+            // DE-FLIX has no user profiles or account switching UI.
+            findViewById<LinearLayout>(R.id.nav_footer_root)?.isGone = true
         }
 
         val rail = binding?.navRailView
         if (rail != null) {
             binding?.navRailView?.labelVisibilityMode =
-                NavigationRailView.LABEL_VISIBILITY_UNLABELED
+                NavigationRailView.LABEL_VISIBILITY_LABELED
             //val focus = mutableSetOf<Int>()
 
             var prevId: Int? = null
@@ -1776,13 +1798,25 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // The genius engineers at google did not actually 
             // write a nextFocus for the navrail
             rail.findViewById<View?>(R.id.navigation_settings)?.nextFocusDownId =
-                R.id.nav_footer_profile_card
+                R.id.navigation_provider_kellerkino
             for (id in arrayOf(
                 R.id.navigation_home,
                 R.id.navigation_search,
                 R.id.navigation_library,
                 R.id.navigation_downloads,
-                R.id.navigation_settings
+                R.id.navigation_settings,
+                R.id.navigation_provider_kellerkino,
+                R.id.navigation_provider_einschaltenin,
+                R.id.navigation_provider_ard,
+                R.id.navigation_provider_arte,
+                R.id.navigation_provider_zdf,
+                R.id.navigation_provider_serienstream,
+                R.id.navigation_provider_flixitv,
+                R.id.navigation_provider_filmfrei24,
+                R.id.navigation_provider_filmo,
+                R.id.navigation_provider_hdfilme,
+                R.id.navigation_provider_huhu,
+                R.id.navigation_provider_moflix
             )) {
                 val view = rail.findViewById<View?>(id) ?: continue
                 prevId?.let { view.nextFocusUpId = it }

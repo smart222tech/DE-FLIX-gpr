@@ -87,6 +87,7 @@ object BundledExtensions {
                     loadedCount++
                     loadedApiNames += when (internalName) {
                         "KellerKino" -> "Kellerkino"
+                        "HuhuTo" -> "Huhu"
                         else -> internalName
                     }
                     Log.i(TAG, "Bundled extension loaded: $internalName")
