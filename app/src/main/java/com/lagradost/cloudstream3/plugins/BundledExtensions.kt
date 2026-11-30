@@ -3,6 +3,7 @@ package com.lagradost.cloudstream3.plugins
 import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.MainActivity
+import com.lagradost.cloudstream3.utils.DataStoreHelper
 import java.io.File
 
 /**
@@ -31,7 +32,18 @@ object BundledExtensions {
             return 0
         }
 
+        // Remove extensions bundled by older DE-FLIX builds but no longer selected.
+        val currentBundle = bundledFiles.toSet()
+        pluginDirectory.listFiles()
+            ?.filter { it.extension.equals("cs3", ignoreCase = true) && it.name !in currentBundle }
+            ?.forEach { staleFile ->
+                val removed = PluginManager.deletePlugin(staleFile)
+                if (!removed && staleFile.exists()) staleFile.delete()
+                Log.i(TAG, "Removed obsolete bundled extension: ${staleFile.name}")
+            }
+
         var loadedCount = 0
+        val loadedApiNames = mutableSetOf<String>()
         for (assetName in bundledFiles) {
             val internalName = assetName.removeSuffix(".cs3")
             try {
@@ -58,6 +70,10 @@ object BundledExtensions {
 
                 if (loaded) {
                     loadedCount++
+                    loadedApiNames += when (internalName) {
+                        "KellerKino" -> "Kellerkino"
+                        else -> internalName
+                    }
                     Log.i(TAG, "Bundled extension loaded: $internalName")
                 } else {
                     Log.e(TAG, "Bundled extension failed to load: $internalName")
@@ -65,6 +81,20 @@ object BundledExtensions {
             } catch (error: Throwable) {
                 Log.e(TAG, "Error installing bundled extension $internalName", error)
             }
+        }
+
+        // Kellerkino is the first-run homepage; preserve a valid existing selection.
+        val preferredHomepage = if ("Kellerkino" in loadedApiNames) {
+            "Kellerkino"
+        } else {
+            "EinschaltenIn"
+        }
+        val savedHomepage = DataStoreHelper.currentHomePage
+        if (savedHomepage.isNullOrBlank() ||
+            savedHomepage in setOf("FilmPalast", "Kinoger", "Megakino", "KellerKino") ||
+            savedHomepage !in loadedApiNames
+        ) {
+            DataStoreHelper.currentHomePage = preferredHomepage
         }
 
         if (loadedCount > 0) {
