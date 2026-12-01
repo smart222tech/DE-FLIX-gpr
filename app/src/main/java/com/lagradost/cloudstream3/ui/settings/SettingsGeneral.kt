@@ -337,8 +337,8 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
             val ctx = context ?: return@setOnPreferenceClickListener true
             val sites = listOf("zona.mobi", "w1.zona.im", "pornav.net", "kinokiste.club", "megakino.org")
             val progress = AlertDialog.Builder(ctx, R.style.AlertDialogCustom)
-                .setTitle("DE-FLIX GPR — тест сайтов")
-                .setMessage("Проверяю HTTPS и доступность серверов…")
+                .setTitle("DE-FLIX GPR — Website-Prüfung")
+                .setMessage("Prüfe HTTPS und Server-Erreichbarkeit…")
                 .setNegativeButton(android.R.string.cancel, null)
                 .create()
             progress.show()
@@ -353,18 +353,18 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
                             setRequestProperty("User-Agent", "DE-FLIX-GPR-SiteCheck/1.0")
                         }
                         val code = try { connection.responseCode } finally { connection.disconnect() }
-                        val state = if (code in 200..399) "Доступен" else "Ответ сервера"
+                        val state = if (code in 200..399) "Erreichbar" else "Serverantwort"
                         "$host — $state (HTTP $code)"
                     } catch (e: Exception) {
-                        "$host — Нет ответа (${e.javaClass.simpleName})"
+                        "$host — Keine Antwort (${e.javaClass.simpleName})"
                     }
                 }
                 Handler(Looper.getMainLooper()).post {
                     if (!isAdded) return@post
                     progress.dismiss()
                     AlertDialog.Builder(requireContext(), R.style.AlertDialogCustom)
-                        .setTitle("Результаты проверки")
-                        .setMessage(results.joinToString("\\n"))
+                        .setTitle("Testergebnisse")
+                        .setMessage(results.joinToString("\n"))
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
                 }
