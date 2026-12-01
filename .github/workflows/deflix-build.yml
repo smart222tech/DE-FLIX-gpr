@@ -41,7 +41,6 @@ jobs:
             [Arte]="8b4e4168918b71d5c7461ea695a182c7f2499bb2fa72c58cb279aa3f3b49e86e"
             [EinschaltenIn]="9f18ca2c8e4000a909d6856d3f8f3742966daeaf2ceb57e0a5982a385e3f9e80"
             [KellerKino]="e2da14bfa24c683b7fbbd8f508342c709c5d0cfe1bb94e2588cd00bf787f35ee"
-            [Serienstream]="c153da49787d03b50dcb70568bf70bf342927b3492cf90eab5d7912f1c19795b"
             [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
           )
 
@@ -145,12 +144,9 @@ jobs:
           set -euo pipefail
           declare -A blobs=(
             [FilmFrei24]='96c23d76668ed00a8e35771276d6425b73992f38'
-            [Filmo]='c404917b99b76c7abb0cc1d3e3397b885b316679'
-            [HDFilme]='9826716183e8ef2427d5717c19115e07149a955d'
             [HuhuTo]='680aa6deb9c3f5bdcf2604e673f537e8e18d2335'
-            [Moflix]='138a388b6a2a4947fcbb01f4b806180e092d4987'
           )
-          for plugin in FilmFrei24 Filmo HDFilme HuhuTo Moflix; do
+          for plugin in FilmFrei24 HuhuTo; do
             file="app/src/main/assets/bundled-plugins/${plugin}.cs3"
             url="https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/${plugin}.cs3"
             echo "Downloading ${plugin} for DE-FLIX device testing..."
