@@ -78,6 +78,60 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="DE-FLIX GPR — externe Websites">
+
+        <Preference
+            android:key="deflix_site_zona"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Zona"
+            app:summary="https://zona.mobi">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://zona.mobi" />
+        </Preference>
+
+        <Preference
+            android:key="deflix_site_zona_mirror"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Zona — альтернативный адрес"
+            app:summary="https://w1.zona.im">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://w1.zona.im" />
+        </Preference>
+
+        <Preference
+            android:key="deflix_site_pornav"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Pornav"
+            app:summary="https://pornav.net">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://pornav.net" />
+        </Preference>
+
+        <Preference
+            android:key="deflix_site_kinokiste"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Kinokiste"
+            app:summary="https://kinokiste.club">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://kinokiste.club" />
+        </Preference>
+
+        <Preference
+            android:key="deflix_site_megakino"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Megakino"
+            app:summary="https://megakino.org">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://megakino.org" />
+        </Preference>
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="DE-FLIX GPR — тестирование">
 
         <Preference
