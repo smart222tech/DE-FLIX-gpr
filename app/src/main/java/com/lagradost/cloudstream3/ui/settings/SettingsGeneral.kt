@@ -3,6 +3,8 @@ package com.lagradost.cloudstream3.ui.settings
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
@@ -57,6 +59,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import java.util.Locale
+import java.net.HttpURLConnection
+import java.net.URL
 
 // Change local language settings in the app.
 fun getCurrentLocale(context: Context): String {
@@ -327,6 +331,45 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
             }
 
             return@setOnPreferenceClickListener true
+        }
+
+        findPreference<androidx.preference.Preference>("deflix_test_sites")?.setOnPreferenceClickListener { pref ->
+            val ctx = context ?: return@setOnPreferenceClickListener true
+            val sites = listOf("zona.mobi", "w1.zona.im", "pornav.net", "kinokiste.club", "megakino.org")
+            val progress = AlertDialog.Builder(ctx, R.style.AlertDialogCustom)
+                .setTitle("DE-FLIX GPR — тест сайтов")
+                .setMessage("Проверяю HTTPS и доступность серверов…")
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
+            progress.show()
+            Thread {
+                val results = sites.map { host ->
+                    try {
+                        val connection = (URL("https://$host").openConnection() as HttpURLConnection).apply {
+                            requestMethod = "HEAD"
+                            connectTimeout = 7000
+                            readTimeout = 7000
+                            instanceFollowRedirects = true
+                            setRequestProperty("User-Agent", "DE-FLIX-GPR-SiteCheck/1.0")
+                        }
+                        val code = try { connection.responseCode } finally { connection.disconnect() }
+                        val state = if (code in 200..399) "Доступен" else "Ответ сервера"
+                        "$host — $state (HTTP $code)"
+                    } catch (e: Exception) {
+                        "$host — Нет ответа (${e.javaClass.simpleName})"
+                    }
+                }
+                Handler(Looper.getMainLooper()).post {
+                    if (!isAdded) return@post
+                    progress.dismiss()
+                    AlertDialog.Builder(requireContext(), R.style.AlertDialogCustom)
+                        .setTitle("Результаты проверки")
+                        .setMessage(results.joinToString("\\n"))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            }.start()
+            true
         }
 
         getPref(R.string.legal_notice_key)?.setOnPreferenceClickListener {
