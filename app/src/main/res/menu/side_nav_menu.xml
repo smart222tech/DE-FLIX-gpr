@@ -11,12 +11,8 @@
         <item android:id="@+id/navigation_provider_ard" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_ard" />
         <item android:id="@+id/navigation_provider_arte" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_arte" />
         <item android:id="@+id/navigation_provider_zdf" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_zdf" />
-        <item android:id="@+id/navigation_provider_serienstream" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_serienstream" />
         <item android:id="@+id/navigation_provider_flixitv" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_flixitv" />
         <item android:id="@+id/navigation_provider_filmfrei24" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_filmfrei24" />
-        <item android:id="@+id/navigation_provider_filmo" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_filmo" />
-        <item android:id="@+id/navigation_provider_hdfilme" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_hdfilme" />
         <item android:id="@+id/navigation_provider_huhu" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_huhu" />
-        <item android:id="@+id/navigation_provider_moflix" android:icon="@drawable/ic_baseline_tv_24" android:title="@string/source_moflix" />
     </group>
 </menu>
