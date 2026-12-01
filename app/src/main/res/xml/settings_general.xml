@@ -78,6 +78,16 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="DE-FLIX GPR — тестирование">
+
+        <Preference
+            android:key="deflix_test_sites"
+            android:icon="@drawable/ic_baseline_language_24"
+            android:title="Проверить тестовые сайты"
+            android:summary="Проверка HTTPS и ответа сервера пяти адресов" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/pref_category_links">
 
         <Preference
