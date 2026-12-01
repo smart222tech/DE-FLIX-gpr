@@ -158,6 +158,18 @@ jobs:
             fi
           done
 
+
+      - name: Download official YouTube and Internet Archive providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/recloudstream/extensions/builds'
+          dir='app/src/main/assets/bundled-plugins'
+          curl --fail --location --retry 3 "$base/YoutubeProvider.cs3" --output "$dir/YoutubeProvider.cs3"
+          echo 'a246eb1584cec9e69ba8c50136b9e8dc11a2fc0ab225710c31ad66c2ec4f4efe  '"$dir/YoutubeProvider.cs3" | sha256sum --check -
+          curl --fail --location --retry 3 "$base/InternetArchiveProvider.cs3" --output "$dir/InternetArchiveProvider.cs3"
+          echo '54f3de560bebeff2e4a10d1163f6146313c59061d21c3a230125611f01b531eb  '"$dir/InternetArchiveProvider.cs3" | sha256sum --check -
+
       - name: Restore stable DE-FLIX debug signing key
         uses: actions/cache@v4
         with:
