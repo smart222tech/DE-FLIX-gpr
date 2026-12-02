@@ -578,13 +578,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     "ARD" -> R.id.navigation_provider_ard
                     "Arte" -> R.id.navigation_provider_arte
                     "ZDF" -> R.id.navigation_provider_zdf
-                    "Serienstream" -> R.id.navigation_provider_serienstream
                     "FlixiTV" -> R.id.navigation_provider_flixitv
                     "FilmFrei24" -> R.id.navigation_provider_filmfrei24
-                    "Filmo" -> R.id.navigation_provider_filmo
-                    "HDFilme" -> R.id.navigation_provider_hdfilme
                     "Huhu" -> R.id.navigation_provider_huhu
-                    "Moflix" -> R.id.navigation_provider_moflix
                     else -> R.id.navigation_provider_kellerkino
                 }
                 navRailView.post {
@@ -780,13 +776,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             R.id.navigation_provider_ard -> "ARD"
             R.id.navigation_provider_arte -> "Arte"
             R.id.navigation_provider_zdf -> "ZDF"
-            R.id.navigation_provider_serienstream -> "Serienstream"
             R.id.navigation_provider_flixitv -> "FlixiTV"
             R.id.navigation_provider_filmfrei24 -> "FilmFrei24"
-            R.id.navigation_provider_filmo -> "Filmo"
-            R.id.navigation_provider_hdfilme -> "HDFilme"
             R.id.navigation_provider_huhu -> "Huhu"
-            R.id.navigation_provider_moflix -> "Moflix"
             else -> null
         }
         if (providerName != null) DataStoreHelper.currentHomePage = providerName
@@ -826,13 +818,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_provider_ard,
                     R.id.navigation_provider_arte,
                     R.id.navigation_provider_zdf,
-                    R.id.navigation_provider_serienstream,
                     R.id.navigation_provider_flixitv,
                     R.id.navigation_provider_filmfrei24,
-                    R.id.navigation_provider_filmo,
-                    R.id.navigation_provider_hdfilme,
                     R.id.navigation_provider_huhu,
-                    R.id.navigation_provider_moflix,
                 )) {
                     fromView.findViewById<View?>(focusView)?.nextFocusRightId = targetView
                 }
@@ -1820,13 +1808,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 R.id.navigation_provider_ard,
                 R.id.navigation_provider_arte,
                 R.id.navigation_provider_zdf,
-                R.id.navigation_provider_serienstream,
                 R.id.navigation_provider_flixitv,
                 R.id.navigation_provider_filmfrei24,
-                R.id.navigation_provider_filmo,
-                R.id.navigation_provider_hdfilme,
                 R.id.navigation_provider_huhu,
-                R.id.navigation_provider_moflix
             )) {
                 val view = rail.findViewById<View?>(id) ?: continue
                 prevId?.let { view.nextFocusUpId = it }
