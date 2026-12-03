@@ -573,20 +573,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
              * highlight the wrong one in UI.
              */
             if (destination.id == R.id.navigation_home) {
-                val providerMenuId = when (DataStoreHelper.currentHomePage) {
-                    "Kellerkino" -> R.id.navigation_provider_kellerkino
-                    "EinschaltenIn" -> R.id.navigation_provider_einschaltenin
-                    "ARD" -> R.id.navigation_provider_ard
-                    "Arte" -> R.id.navigation_provider_arte
-                    "ZDF" -> R.id.navigation_provider_zdf
-                    "FlixiTV" -> R.id.navigation_provider_flixitv
-                    "FilmFrei24" -> R.id.navigation_provider_filmfrei24
-                    "Huhu" -> R.id.navigation_provider_huhu
-                    else -> R.id.navigation_provider_kellerkino
-                }
+                // Provider shortcuts are intentionally not part of the navigation menu.
+                // Keep Startseite selected for every homepage provider.
                 navRailView.post {
-                    navRailView.menu.findItem(R.id.navigation_home)?.isChecked = false
-                    navRailView.menu.findItem(providerMenuId)?.isChecked = true
+                    navRailView.menu.findItem(R.id.navigation_home)?.isChecked = true
                 }
             }
 
@@ -833,26 +823,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         if (currentTime - lastNavTime < 400) return false
         lastNavTime = currentTime
 
-        val providerName = when (item.itemId) {
-            R.id.navigation_provider_kellerkino -> "Kellerkino"
-            R.id.navigation_provider_einschaltenin -> "EinschaltenIn"
-            R.id.navigation_provider_ard -> "ARD"
-            R.id.navigation_provider_arte -> "Arte"
-            R.id.navigation_provider_zdf -> "ZDF"
-            R.id.navigation_provider_flixitv -> "FlixiTV"
-            R.id.navigation_provider_filmfrei24 -> "FilmFrei24"
-            R.id.navigation_provider_huhu -> "Huhu"
-            else -> null
-        }
-        if (providerName != null) DataStoreHelper.currentHomePage = providerName
-        val destinationId = if (providerName != null) R.id.navigation_home else item.itemId
+        val destinationId = item.itemId
 
-        // Re-selecting a provider while already on its catalogue reloads that catalogue.
+        // Selecting the current destination closes the TV navigation and returns focus to content.
         if (navController.currentDestination?.id == destinationId) {
-            if (providerName != null) {
-                afterPluginsLoadedEvent.invoke(true)
-                item.isChecked = true
-            }
             if (isLayout(TV)) {
                 setTvNavigationOpen(false)
                 binding?.navHostFragment?.post {
@@ -870,7 +844,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
         val targetView = when {
-            providerName != null || destinationId == R.id.navigation_home -> R.id.home_master_recycler
+            destinationId == R.id.navigation_home -> R.id.home_master_recycler
             destinationId == R.id.navigation_search -> R.id.main_search
             destinationId == R.id.navigation_library -> R.id.main_search
             destinationId == R.id.navigation_downloads -> R.id.download_appbar
@@ -905,10 +879,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
         return try {
             navController.navigate(destinationId, null, builder.build())
-            if (providerName != null) {
-                afterPluginsLoadedEvent.invoke(true)
-                item.isChecked = true
-            }
             val navigationSucceeded = navController.currentDestination?.matchDestination(destinationId) == true
             if (navigationSucceeded && isLayout(TV)) {
                 setTvNavigationOpen(false)
