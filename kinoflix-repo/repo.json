@@ -1,0 +1,8 @@
+{
+  "name": "KinoFlix — Русские источники",
+  "description": "Отобранные расширения CloudStream с language=ru. Источники и воспроизведение не гарантируются.",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/smart222tech/DE-FLIX-gpr/kinoflix/legal-ru-sources/kinoflix-repo/ru-plugins.json"
+  ]
+}
