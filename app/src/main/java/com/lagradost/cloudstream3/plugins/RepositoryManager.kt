@@ -97,8 +97,15 @@ data class PluginWrapper(
 
 object RepositoryManager {
     const val ONLINE_PLUGINS_FOLDER = "Extensions"
-    // DE-FLIX ships a curated set of local extensions; no online repository catalog.
-    val PREBUILT_REPOSITORIES: Array<RepositoryData> = emptyArray()
+    // Preloaded RU/UA community repository. Providers remain optional until the user installs them.
+    val PREBUILT_REPOSITORIES: Array<RepositoryData> = arrayOf(
+        RepositoryData(
+            iconUrl = "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+            name = "CloudStream RU/UA",
+            url = "https://raw.githubusercontent.com/lxnhere/cloudstream-ruua-extensions/master/repo.json",
+            description = "Каталог расширений с русско- и украиноязычными провайдерами"
+        )
+    )
     private val GH_REGEX =
         Regex("^https://raw.githubusercontent.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/(.*)$")
 
