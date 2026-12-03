@@ -101,9 +101,9 @@ object RepositoryManager {
     val PREBUILT_REPOSITORIES: Array<RepositoryData> = arrayOf(
         RepositoryData(
             iconUrl = "https://www.google.com/s2/favicons?domain=github.com&sz=128",
-            name = "CloudStream RU/UA",
-            url = "https://raw.githubusercontent.com/lxnhere/cloudstream-ruua-extensions/master/repo.json",
-            description = "Каталог расширений с русско- и украиноязычными провайдерами"
+            name = "KinoFlix — Русские источники",
+            url = "https://raw.githubusercontent.com/smart222tech/DE-FLIX-gpr/kinoflix/legal-ru-sources/kinoflix-repo/repo.json",
+            description = "Три уникальных провайдера с language=ru"
         )
     )
     private val GH_REGEX =
