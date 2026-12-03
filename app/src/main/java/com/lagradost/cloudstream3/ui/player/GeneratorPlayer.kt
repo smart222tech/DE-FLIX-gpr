@@ -1616,7 +1616,11 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         val links = viewModel.state.sortLinks(currentQualityProfile)
 
-        val firstAvailableLink = links.firstOrNull { it.shouldUseLink }?.link
+        // Prefer a 1080p stream for automatic playback. Keep the existing
+        // source-priority order as the fallback when no 1080p link is available.
+        val firstAvailableLink = links.firstOrNull {
+            it.shouldUseLink && it.link.first?.quality == 1080
+        }?.link ?: links.firstOrNull { it.shouldUseLink }?.link
         if (firstAvailableLink == null) {
             noLinksFound()
             return
@@ -1628,12 +1632,6 @@ class GeneratorPlayer : FullScreenPlayer() {
         loadLink(firstAvailableLink, false)
         showPlayerMetadata()
 
-        // Let users choose between mirrors immediately after pressing Abspielen.
-        // If they cancel, the already selected first mirror continues playing.
-        if (!hasShownInitialSourcePicker && links.count { it.shouldUseLink } > 1) {
-            hasShownInitialSourcePicker = true
-            showMirrorsDialogue()
-        }
     }
 
     private fun showPlayerMetadata() {
