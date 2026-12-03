@@ -1,0 +1,70 @@
+[
+  {
+    "iconUrl": "https://www.google.com/s2/favicons?domain=anilibria.tv&sz=%size%",
+    "fileHash": "sha256-784f75b9b29e0540a4b79d24ff3ea36c5439c329302f5aaf23bf5cfd49740afe",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/lxnhere/cloudstream-ruua-extensions",
+    "fileSize": 17331,
+    "status": 1,
+    "language": "ru",
+    "authors": [
+      "Hexated"
+    ],
+    "tvTypes": [
+      "AnimeMovie",
+      "OVA",
+      "Anime"
+    ],
+    "version": 3,
+    "internalName": "Anilibria",
+    "url": "https://raw.githubusercontent.com/lxnhere/cloudstream-ruua-extensions/builds/Anilibria.cs3",
+    "name": "Anilibria"
+  },
+  {
+    "iconUrl": "https://www.google.com/s2/favicons?domain=filmix.gg&sz=%size%",
+    "fileHash": "sha256-520c02983611286a21e40696c7494a85b173cbc0d25e969559d70dda893b2774",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/lxnhere/cloudstream-ruua-extensions",
+    "fileSize": 35335,
+    "status": 1,
+    "language": "ru",
+    "authors": [
+      "lxnhere",
+      "resoul"
+    ],
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "Anime",
+      "Cartoon"
+    ],
+    "version": 2,
+    "internalName": "FilmixProvider",
+    "description": "Filmix RU streams with per-studio voiceovers. Ported from open-source resoul/filmix (Swift).",
+    "url": "https://raw.githubusercontent.com/lxnhere/cloudstream-ruua-extensions/builds/FilmixProvider.cs3",
+    "name": "FilmixProvider"
+  },
+  {
+    "iconUrl": "https://www.google.com/s2/favicons?domain=hdrezka.ag&sz=%size%",
+    "fileHash": "sha256-4e793c323afc2d172c545b6e1479e785b58d2413a9ded769da93680702e3a4c0",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/lxnhere/cloudstream-ruua-extensions",
+    "fileSize": 52896,
+    "status": 1,
+    "language": "ru",
+    "authors": [
+      "Hexated",
+      "lxnhere"
+    ],
+    "tvTypes": [
+      "AsianDrama",
+      "Anime",
+      "TvSeries",
+      "Movie"
+    ],
+    "version": 13,
+    "internalName": "HDrezkaProvider",
+    "url": "https://raw.githubusercontent.com/lxnhere/cloudstream-ruua-extensions/builds/HDrezkaProvider.cs3",
+    "name": "HDrezkaProvider"
+  }
+]

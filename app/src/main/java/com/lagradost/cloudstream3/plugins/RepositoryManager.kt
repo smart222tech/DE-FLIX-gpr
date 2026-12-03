@@ -97,8 +97,15 @@ data class PluginWrapper(
 
 object RepositoryManager {
     const val ONLINE_PLUGINS_FOLDER = "Extensions"
-    // DE-FLIX ships a curated set of local extensions; no online repository catalog.
-    val PREBUILT_REPOSITORIES: Array<RepositoryData> = emptyArray()
+    // Preloaded RU/UA community repository. Providers remain optional until the user installs them.
+    val PREBUILT_REPOSITORIES: Array<RepositoryData> = arrayOf(
+        RepositoryData(
+            iconUrl = "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+            name = "KinoFlix — Русские источники",
+            url = "https://raw.githubusercontent.com/smart222tech/DE-FLIX-gpr/kinoflix/legal-ru-sources/kinoflix-repo/repo.json",
+            description = "Три уникальных провайдера с language=ru"
+        )
+    )
     private val GH_REGEX =
         Regex("^https://raw.githubusercontent.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/(.*)$")
 
