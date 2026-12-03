@@ -865,7 +865,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
         val targetView = when {
-            providerName != null -> R.id.home_master_recycler
+            providerName != null || destinationId == R.id.navigation_home -> R.id.home_master_recycler
             destinationId == R.id.navigation_search -> R.id.main_search
             destinationId == R.id.navigation_library -> R.id.main_search
             destinationId == R.id.navigation_downloads -> R.id.download_appbar
