@@ -856,8 +856,13 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             if (isLayout(TV)) {
                 setTvNavigationOpen(false)
                 binding?.navHostFragment?.post {
-                    val contentTarget = binding?.root?.findViewById<View>(R.id.home_master_recycler)
-                    (contentTarget ?: binding?.navHostFragment?.findViewById<View>(android.R.id.list) ?: binding?.navHostFragment)?.requestFocus()
+                    val contentViewId = when (destinationId) {
+                        R.id.navigation_home -> R.id.home_master_recycler
+                        R.id.navigation_search -> R.id.main_search
+                        else -> android.R.id.list
+                    }
+                    val contentTarget = binding?.navHostFragment?.findViewById<View>(contentViewId)
+                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
                 }
             }
             return providerName != null
@@ -877,19 +882,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 fromView.nextFocusRightId = targetView
 
                 for (focusView in arrayOf(
-                    R.id.navigation_downloads,
                     R.id.navigation_home,
                     R.id.navigation_search,
-                    R.id.navigation_library,
                     R.id.navigation_settings,
-                    R.id.navigation_provider_kellerkino,
-                    R.id.navigation_provider_einschaltenin,
-                    R.id.navigation_provider_ard,
-                    R.id.navigation_provider_arte,
-                    R.id.navigation_provider_zdf,
-                    R.id.navigation_provider_flixitv,
-                    R.id.navigation_provider_filmfrei24,
-                    R.id.navigation_provider_huhu,
                 )) {
                     fromView.findViewById<View?>(focusView)?.nextFocusRightId = targetView
                 }
