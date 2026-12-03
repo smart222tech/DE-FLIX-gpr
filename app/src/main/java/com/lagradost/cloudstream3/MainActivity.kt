@@ -857,7 +857,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 setTvNavigationOpen(false)
                 binding?.navHostFragment?.post {
                     val contentTarget = binding?.root?.findViewById<View>(R.id.home_master_recycler)
-                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
+                    (contentTarget ?: binding?.navHostFragment?.findViewById<View>(android.R.id.list) ?: binding?.navHostFragment)?.requestFocus()
                 }
             }
             return providerName != null
@@ -1870,24 +1870,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             var prevId: Int? = null
             var prevView: View? = null
 
-            // The genius engineers at google did not actually 
-            // write a nextFocus for the navrail
-            rail.findViewById<View?>(R.id.navigation_settings)?.nextFocusDownId =
-                R.id.navigation_provider_kellerkino
+            // Keep D-pad navigation predictable with only the three TV menu entries.
             for (id in arrayOf(
                 R.id.navigation_home,
                 R.id.navigation_search,
-                R.id.navigation_library,
-                R.id.navigation_downloads,
                 R.id.navigation_settings,
-                R.id.navigation_provider_kellerkino,
-                R.id.navigation_provider_einschaltenin,
-                R.id.navigation_provider_ard,
-                R.id.navigation_provider_arte,
-                R.id.navigation_provider_zdf,
-                R.id.navigation_provider_flixitv,
-                R.id.navigation_provider_filmfrei24,
-                R.id.navigation_provider_huhu,
             )) {
                 val view = rail.findViewById<View?>(id) ?: continue
                 prevId?.let { view.nextFocusUpId = it }
