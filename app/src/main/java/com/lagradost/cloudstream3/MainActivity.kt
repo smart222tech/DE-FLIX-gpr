@@ -839,7 +839,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     (contentTarget ?: binding?.navHostFragment)?.requestFocus()
                 }
             }
-            return providerName != null
+            return true
         }
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
