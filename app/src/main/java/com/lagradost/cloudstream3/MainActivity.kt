@@ -555,14 +555,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            navRailView.isVisible = isNavVisible && isLandscape()
+            navRailView.isVisible = isNavVisible && isLandscape() && isTvNavigationOpen
             navView.isVisible = isNavVisible && !isLandscape()
             navHostFragment.apply {
-                val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
+                val marginPx = navRailView.width.takeIf { it > 0 }
+                    ?: resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
                     (navHostFragment.layoutParams as ViewGroup.MarginLayoutParams).apply {
                         marginStart =
-                            if (isNavVisible && isLandscape() && isLayout(TV or EMULATOR)) marginPx else 0
+                            if (isNavVisible && isLandscape() && isLayout(TV or EMULATOR) && isTvNavigationOpen) marginPx else 0
                     }
             }
 
@@ -685,8 +686,23 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isLayout(TV) &&
+            event.action == KeyEvent.ACTION_DOWN &&
+            event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT &&
+            !isTvNavigationOpen
+        ) {
+            val selectedItem = currentTvNavigationItemId()
+            val focused = currentFocus
+            if (selectedItem != null &&
+                (focused == null || focused.focusSearch(View.FOCUS_LEFT) == null)
+            ) {
+                setTvNavigationOpen(true, selectedItem)
+                return true
+            }
+        }
+        return CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
         CommonActivity.onKeyDown(this, keyCode, event) ?: super.onKeyDown(keyCode, event)
@@ -764,6 +780,53 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         hierarchy.any { it.id == destId }
 
     private var lastNavTime = 0L
+    private var isTvNavigationOpen = false
+
+    private fun currentTvNavigationItemId(): Int? {
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+            ?: return null
+        val destination = navHost.navController.currentDestination ?: return null
+        return when {
+            destination.matchDestination(R.id.navigation_home) -> R.id.navigation_home
+            destination.matchDestination(R.id.navigation_search) -> R.id.navigation_search
+            destination.id in listOf(
+                R.id.navigation_settings,
+                R.id.navigation_subtitles,
+                R.id.navigation_chrome_subtitles,
+                R.id.navigation_settings_player,
+                R.id.navigation_settings_updates,
+                R.id.navigation_settings_ui,
+                R.id.navigation_settings_account,
+                R.id.navigation_settings_providers,
+                R.id.navigation_settings_general,
+                R.id.navigation_settings_extensions,
+                R.id.navigation_settings_plugins,
+                R.id.navigation_test_providers
+            ) -> R.id.navigation_settings
+            else -> null
+        }
+    }
+
+    private fun setTvNavigationOpen(open: Boolean, focusItemId: Int? = null) {
+        if (!isLayout(TV)) return
+        isTvNavigationOpen = open
+        val currentBinding = binding ?: return
+        currentBinding.navRailView.isVisible = open && isLandscape()
+        currentBinding.navHostFragment.post {
+            val params = currentBinding.navHostFragment.layoutParams as ViewGroup.MarginLayoutParams
+            params.marginStart = if (open && isLandscape()) {
+                currentBinding.navRailView.width.takeIf { it > 0 }
+                    ?: resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
+            } else 0
+            currentBinding.navHostFragment.layoutParams = params
+        }
+        if (open) {
+            currentBinding.navRailView.post {
+                val focusTarget = focusItemId?.let { currentBinding.navRailView.findViewById<View>(it) }
+                (focusTarget ?: currentBinding.navRailView).requestFocus()
+            }
+        }
+    }
     private fun onNavDestinationSelected(item: MenuItem, navController: NavController): Boolean {
         val currentTime = System.currentTimeMillis()
         // safeDebounce: Check if a previous tap happened within the last 400ms
@@ -789,9 +852,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             if (providerName != null) {
                 afterPluginsLoadedEvent.invoke(true)
                 item.isChecked = true
-                return true
             }
-            return false
+            if (isLayout(TV)) {
+                setTvNavigationOpen(false)
+                binding?.navHostFragment?.post {
+                    val contentTarget = binding?.root?.findViewById<View>(R.id.home_master_recycler)
+                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
+                }
+            }
+            return providerName != null
         }
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
@@ -845,7 +914,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 afterPluginsLoadedEvent.invoke(true)
                 item.isChecked = true
             }
-            navController.currentDestination?.matchDestination(destinationId) == true
+            val navigationSucceeded = navController.currentDestination?.matchDestination(destinationId) == true
+            if (navigationSucceeded && isLayout(TV)) {
+                setTvNavigationOpen(false)
+                binding?.navHostFragment?.post {
+                    val contentTarget = targetView?.let { binding?.root?.findViewById<View>(it) }
+                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
+                }
+            }
+            navigationSucceeded
         } catch (e: IllegalArgumentException) {
             Log.e("NavigationError", "Failed to navigate: ${e.message}")
             false
