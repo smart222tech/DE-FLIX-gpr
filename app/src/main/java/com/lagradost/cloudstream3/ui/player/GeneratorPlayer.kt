@@ -1698,10 +1698,11 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     private fun getNextLink(): DisplayLink? {
         val links = viewModel.state.sortLinks(currentQualityProfile)
-        val currentIndex = links.indexOfFirst { it.link == currentSelectedLink }
-        val nextPotentialLink =
-            links.withIndex().firstOrNull { it.index > currentIndex && it.value.shouldUseLink }
-        return nextPotentialLink?.value
+        // The first automatic choice may be a 1080p stream that is not first
+        // in the source-priority list. On failure, try the best remaining link.
+        return links.firstOrNull {
+            it.shouldUseLink && it.link != currentSelectedLink
+        }
     }
 
     override fun hasNextMirror(): Boolean {
