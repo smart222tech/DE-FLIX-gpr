@@ -99,24 +99,28 @@ object BundledExtensions {
             }
         }
 
-        // Kellerkino is the first-run homepage; preserve a valid existing selection.
-        val preferredHomepage = if ("Kellerkino" in loadedApiNames) {
-            "Kellerkino"
+        // DE-FLIX always opens on EinschaltenIn, regardless of an older saved homepage.
+        // This is applied after loading so the provider is available when the homepage refreshes.
+        if ("EinschaltenIn" in loadedApiNames) {
+            DataStoreHelper.currentHomePage = "EinschaltenIn"
+            Log.i(TAG, "Default homepage set to EinschaltenIn")
         } else {
-            "EinschaltenIn"
+            Log.e(TAG, "EinschaltenIn did not load; available providers: $loadedApiNames")
         }
-        val savedHomepage = DataStoreHelper.currentHomePage
-        if (savedHomepage.isNullOrBlank() ||
-            savedHomepage in setOf("FilmPalast", "Kinoger", "Megakino", "KellerKino") ||
-            savedHomepage !in loadedApiNames
-        ) {
-            DataStoreHelper.currentHomePage = preferredHomepage
+
+        val requiredBundles = setOf(
+            "ARD", "Arte", "EinschaltenIn", "KellerKino", "ZDF",
+            "FlixiTV", "FilmFrei24", "HuhuTo", "YoutubeProvider", "InternetArchiveProvider"
+        )
+        val missingBundles = requiredBundles - bundledFiles.toSet()
+        if (missingBundles.isNotEmpty()) {
+            Log.e(TAG, "Required bundled extensions missing from APK assets: $missingBundles")
         }
 
         if (loadedCount > 0) {
             MainActivity.afterPluginsLoadedEvent.invoke(true)
         }
-        Log.i(TAG, "Bundled extensions loaded: $loadedCount/${bundledFiles.size}")
+        Log.i(TAG, "Bundled extensions loaded: $loadedCount/${bundledFiles.size}; providers: $loadedApiNames")
         return loadedCount
     }
 }

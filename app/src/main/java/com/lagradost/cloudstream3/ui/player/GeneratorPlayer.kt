@@ -186,7 +186,6 @@ class GeneratorPlayer : FullScreenPlayer() {
     private val nextMeta: Any? get() = viewModel.state.generatorState?.nextMeta
 
     private var isPlayerActive: AtomicBoolean = AtomicBoolean(false)
-    private var hasShownInitialSourcePicker: Boolean = false
     private var isNextEpisode: Boolean = false // this is used to reset the watch time
 
     private var preferredAutoSelectSubtitles: String? = null // null means do nothing, "" means none
@@ -1616,7 +1615,11 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         val links = viewModel.state.sortLinks(currentQualityProfile)
 
-        val firstAvailableLink = links.firstOrNull { it.shouldUseLink }?.link
+        // Prefer a 1080p stream for automatic playback. Keep the existing
+        // source-priority order as the fallback when no 1080p link is available.
+        val firstAvailableLink = links.firstOrNull {
+            it.shouldUseLink && it.link.first?.quality == 1080
+        }?.link ?: links.firstOrNull { it.shouldUseLink }?.link
         if (firstAvailableLink == null) {
             noLinksFound()
             return
@@ -1628,12 +1631,6 @@ class GeneratorPlayer : FullScreenPlayer() {
         loadLink(firstAvailableLink, false)
         showPlayerMetadata()
 
-        // Let users choose between mirrors immediately after pressing Abspielen.
-        // If they cancel, the already selected first mirror continues playing.
-        if (!hasShownInitialSourcePicker && links.count { it.shouldUseLink } > 1) {
-            hasShownInitialSourcePicker = true
-            showMirrorsDialogue()
-        }
     }
 
     private fun showPlayerMetadata() {
@@ -1701,10 +1698,11 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     private fun getNextLink(): DisplayLink? {
         val links = viewModel.state.sortLinks(currentQualityProfile)
-        val currentIndex = links.indexOfFirst { it.link == currentSelectedLink }
-        val nextPotentialLink =
-            links.withIndex().firstOrNull { it.index > currentIndex && it.value.shouldUseLink }
-        return nextPotentialLink?.value
+        // The first automatic choice may be a 1080p stream that is not first
+        // in the source-priority list. On failure, try the best remaining link.
+        return links.firstOrNull {
+            it.shouldUseLink && it.link != currentSelectedLink
+        }
     }
 
     override fun hasNextMirror(): Boolean {

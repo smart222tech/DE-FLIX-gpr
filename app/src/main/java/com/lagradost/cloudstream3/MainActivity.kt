@@ -555,14 +555,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            navRailView.isVisible = isNavVisible && isLandscape()
+            navRailView.isVisible = isNavVisible && isLandscape() && isTvNavigationOpen
             navView.isVisible = isNavVisible && !isLandscape()
             navHostFragment.apply {
-                val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
+                val marginPx = navRailView.width.takeIf { it > 0 }
+                    ?: resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
                     (navHostFragment.layoutParams as ViewGroup.MarginLayoutParams).apply {
                         marginStart =
-                            if (isNavVisible && isLandscape() && isLayout(TV or EMULATOR)) marginPx else 0
+                            if (isNavVisible && isLandscape() && isLayout(TV or EMULATOR) && isTvNavigationOpen) marginPx else 0
                     }
             }
 
@@ -572,20 +573,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
              * highlight the wrong one in UI.
              */
             if (destination.id == R.id.navigation_home) {
-                val providerMenuId = when (DataStoreHelper.currentHomePage) {
-                    "Kellerkino" -> R.id.navigation_provider_kellerkino
-                    "EinschaltenIn" -> R.id.navigation_provider_einschaltenin
-                    "ARD" -> R.id.navigation_provider_ard
-                    "Arte" -> R.id.navigation_provider_arte
-                    "ZDF" -> R.id.navigation_provider_zdf
-                    "FlixiTV" -> R.id.navigation_provider_flixitv
-                    "FilmFrei24" -> R.id.navigation_provider_filmfrei24
-                    "Huhu" -> R.id.navigation_provider_huhu
-                    else -> R.id.navigation_provider_kellerkino
-                }
+                // Provider shortcuts are intentionally not part of the navigation menu.
+                // Keep Startseite selected for every homepage provider.
                 navRailView.post {
-                    navRailView.menu.findItem(R.id.navigation_home)?.isChecked = false
-                    navRailView.menu.findItem(providerMenuId)?.isChecked = true
+                    navRailView.menu.findItem(R.id.navigation_home)?.isChecked = true
                 }
             }
 
@@ -685,8 +676,23 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isLayout(TV) &&
+            event.action == KeyEvent.ACTION_DOWN &&
+            event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT &&
+            !isTvNavigationOpen
+        ) {
+            val selectedItem = currentTvNavigationItemId()
+            val focused = currentFocus
+            if (selectedItem != null &&
+                (focused == null || focused.focusSearch(View.FOCUS_LEFT) == null)
+            ) {
+                setTvNavigationOpen(true, selectedItem)
+                return true
+            }
+        }
+        return CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
         CommonActivity.onKeyDown(this, keyCode, event) ?: super.onKeyDown(keyCode, event)
@@ -764,39 +770,81 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         hierarchy.any { it.id == destId }
 
     private var lastNavTime = 0L
+    private var isTvNavigationOpen = false
+
+    private fun currentTvNavigationItemId(): Int? {
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+            ?: return null
+        val destination = navHost.navController.currentDestination ?: return null
+        return when {
+            destination.matchDestination(R.id.navigation_home) -> R.id.navigation_home
+            destination.matchDestination(R.id.navigation_search) -> R.id.navigation_search
+            destination.id in listOf(
+                R.id.navigation_settings,
+                R.id.navigation_subtitles,
+                R.id.navigation_chrome_subtitles,
+                R.id.navigation_settings_player,
+                R.id.navigation_settings_updates,
+                R.id.navigation_settings_ui,
+                R.id.navigation_settings_account,
+                R.id.navigation_settings_providers,
+                R.id.navigation_settings_general,
+                R.id.navigation_settings_extensions,
+                R.id.navigation_settings_plugins,
+                R.id.navigation_test_providers
+            ) -> R.id.navigation_settings
+            else -> null
+        }
+    }
+
+    private fun setTvNavigationOpen(open: Boolean, focusItemId: Int? = null) {
+        if (!isLayout(TV)) return
+        isTvNavigationOpen = open
+        val currentBinding = binding ?: return
+        currentBinding.navRailView.isVisible = open && isLandscape()
+        currentBinding.navHostFragment.post {
+            val params = currentBinding.navHostFragment.layoutParams as ViewGroup.MarginLayoutParams
+            params.marginStart = if (open && isLandscape()) {
+                currentBinding.navRailView.width.takeIf { it > 0 }
+                    ?: resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
+            } else 0
+            currentBinding.navHostFragment.layoutParams = params
+        }
+        if (open) {
+            currentBinding.navRailView.post {
+                val focusTarget = focusItemId?.let { currentBinding.navRailView.findViewById<View>(it) }
+                (focusTarget ?: currentBinding.navRailView).requestFocus()
+            }
+        }
+    }
     private fun onNavDestinationSelected(item: MenuItem, navController: NavController): Boolean {
         val currentTime = System.currentTimeMillis()
         // safeDebounce: Check if a previous tap happened within the last 400ms
         if (currentTime - lastNavTime < 400) return false
         lastNavTime = currentTime
 
-        val providerName = when (item.itemId) {
-            R.id.navigation_provider_kellerkino -> "Kellerkino"
-            R.id.navigation_provider_einschaltenin -> "EinschaltenIn"
-            R.id.navigation_provider_ard -> "ARD"
-            R.id.navigation_provider_arte -> "Arte"
-            R.id.navigation_provider_zdf -> "ZDF"
-            R.id.navigation_provider_flixitv -> "FlixiTV"
-            R.id.navigation_provider_filmfrei24 -> "FilmFrei24"
-            R.id.navigation_provider_huhu -> "Huhu"
-            else -> null
-        }
-        if (providerName != null) DataStoreHelper.currentHomePage = providerName
-        val destinationId = if (providerName != null) R.id.navigation_home else item.itemId
+        val destinationId = item.itemId
 
-        // Re-selecting a provider while already on its catalogue reloads that catalogue.
+        // Selecting the current destination closes the TV navigation and returns focus to content.
         if (navController.currentDestination?.id == destinationId) {
-            if (providerName != null) {
-                afterPluginsLoadedEvent.invoke(true)
-                item.isChecked = true
-                return true
+            if (isLayout(TV)) {
+                setTvNavigationOpen(false)
+                binding?.navHostFragment?.post {
+                    val contentViewId = when (destinationId) {
+                        R.id.navigation_home -> R.id.home_master_recycler
+                        R.id.navigation_search -> R.id.main_search
+                        else -> android.R.id.list
+                    }
+                    val contentTarget = binding?.navHostFragment?.findViewById<View>(contentViewId)
+                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
+                }
             }
-            return false
+            return true
         }
 
         // Make all nav buttons focus on this specific view when nextFocusRightId
         val targetView = when {
-            providerName != null -> R.id.home_master_recycler
+            destinationId == R.id.navigation_home -> R.id.home_master_recycler
             destinationId == R.id.navigation_search -> R.id.main_search
             destinationId == R.id.navigation_library -> R.id.main_search
             destinationId == R.id.navigation_downloads -> R.id.download_appbar
@@ -808,19 +856,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 fromView.nextFocusRightId = targetView
 
                 for (focusView in arrayOf(
-                    R.id.navigation_downloads,
                     R.id.navigation_home,
                     R.id.navigation_search,
-                    R.id.navigation_library,
                     R.id.navigation_settings,
-                    R.id.navigation_provider_kellerkino,
-                    R.id.navigation_provider_einschaltenin,
-                    R.id.navigation_provider_ard,
-                    R.id.navigation_provider_arte,
-                    R.id.navigation_provider_zdf,
-                    R.id.navigation_provider_flixitv,
-                    R.id.navigation_provider_filmfrei24,
-                    R.id.navigation_provider_huhu,
                 )) {
                     fromView.findViewById<View?>(focusView)?.nextFocusRightId = targetView
                 }
@@ -841,11 +879,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
         return try {
             navController.navigate(destinationId, null, builder.build())
-            if (providerName != null) {
-                afterPluginsLoadedEvent.invoke(true)
-                item.isChecked = true
+            val navigationSucceeded = navController.currentDestination?.matchDestination(destinationId) == true
+            if (navigationSucceeded && isLayout(TV)) {
+                setTvNavigationOpen(false)
+                binding?.navHostFragment?.post {
+                    val contentTarget = targetView?.let { binding?.root?.findViewById<View>(it) }
+                    (contentTarget ?: binding?.navHostFragment)?.requestFocus()
+                }
             }
-            navController.currentDestination?.matchDestination(destinationId) == true
+            navigationSucceeded
         } catch (e: IllegalArgumentException) {
             Log.e("NavigationError", "Failed to navigate: ${e.message}")
             false
@@ -1793,24 +1835,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             var prevId: Int? = null
             var prevView: View? = null
 
-            // The genius engineers at google did not actually 
-            // write a nextFocus for the navrail
-            rail.findViewById<View?>(R.id.navigation_settings)?.nextFocusDownId =
-                R.id.navigation_provider_kellerkino
+            // Keep D-pad navigation predictable with only the three TV menu entries.
             for (id in arrayOf(
                 R.id.navigation_home,
                 R.id.navigation_search,
-                R.id.navigation_library,
-                R.id.navigation_downloads,
                 R.id.navigation_settings,
-                R.id.navigation_provider_kellerkino,
-                R.id.navigation_provider_einschaltenin,
-                R.id.navigation_provider_ard,
-                R.id.navigation_provider_arte,
-                R.id.navigation_provider_zdf,
-                R.id.navigation_provider_flixitv,
-                R.id.navigation_provider_filmfrei24,
-                R.id.navigation_provider_huhu,
             )) {
                 val view = rail.findViewById<View?>(id) ?: continue
                 prevId?.let { view.nextFocusUpId = it }
