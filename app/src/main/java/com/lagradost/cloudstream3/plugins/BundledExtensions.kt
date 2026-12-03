@@ -4,12 +4,11 @@ import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.utils.DataStoreHelper
-import com.lagradost.cloudstream3.utils.DataStore.setKey
 import java.io.File
 
 /**
- * Installs the selected GermanProviders into the app-specific plugin directory.
- * The .cs3 files are bundled into the APK by the DE-FLIX GitHub Actions workflow.
+ * Installs the selected bundled providers into the app-specific plugin directory.
+ * Online repositories and their downloaded extensions are preserved across app starts.
  */
 object BundledExtensions {
     private const val TAG = "DEFLIX-Extensions"
@@ -39,14 +38,6 @@ object BundledExtensions {
             .forEach { oldPlugin ->
                 PluginManager.deletePlugin(File(oldPlugin.filePath))
             }
-        // Remove every user-added/old online repository and its downloaded plugins.
-        RepositoryManager.getRepositories().forEach { repository ->
-            RepositoryManager.removeRepository(context, repository)
-        }
-        PluginManager.getPluginsOnline().forEach { onlinePlugin ->
-            PluginManager.deletePlugin(File(onlinePlugin.filePath))
-        }
-        context.setKey(PLUGINS_KEY, emptyArray<PluginData>())
         // Remove extensions bundled by older DE-FLIX builds but no longer selected.
         val currentBundle = bundledFiles.toSet()
         pluginDirectory.listFiles()
