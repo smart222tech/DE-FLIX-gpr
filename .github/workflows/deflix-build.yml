@@ -159,6 +159,26 @@ jobs:
           done
 
 
+
+      - name: Download and verify additional German catalog providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/dcenhance/dcext/main/plugins'
+          dir='app/src/main/assets/bundled-plugins'
+          declare -A hashes=(
+            [FilmpalastProvider]='89256f7213fbb06a99b5248017441fc055565603ced660ea80ff2b3ac3148fcb'
+            [SerienstreamProvider]='b6a72717e4f00c29609e7df79a265017df9cd531fefc71ee36650de99df1df96'
+            [KinoxProvider]='212d42e08670fefd77c79f6a7888abedb57847f0bf02a09d000236dfa68e4396'
+            [BurningSeriesProvider]='5d07f2b0e64e0fc565bf40847af5b354b384b28dd3f1a00cd2bb095cdbc4a1b6'
+          )
+          for plugin in FilmpalastProvider SerienstreamProvider KinoxProvider BurningSeriesProvider; do
+            file="$dir/$plugin.cs3"
+            echo "Downloading $plugin..."
+            curl --fail --location --retry 3 --retry-delay 2 "$base/$plugin.cs3" --output "$file"
+            echo "${hashes[$plugin]}  $file" | sha256sum --check -
+          done
+
       - name: Download official YouTube and Internet Archive providers
         shell: bash
         run: |
