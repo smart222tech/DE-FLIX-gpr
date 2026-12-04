@@ -33,20 +33,8 @@ object BundledExtensions {
             return 0
         }
 
-        // Remove local extensions outside DE-FLIX's curated bundle directory.
-        PluginManager.getPluginsLocal()
-            .filter { !File(it.filePath).absolutePath.startsWith(pluginDirectory.absolutePath + File.separator) }
-            .forEach { oldPlugin ->
-                PluginManager.deletePlugin(File(oldPlugin.filePath))
-            }
-        // Remove every user-added/old online repository and its downloaded plugins.
-        RepositoryManager.getRepositories().forEach { repository ->
-            RepositoryManager.removeRepository(context, repository)
-        }
-        PluginManager.getPluginsOnline().forEach { onlinePlugin ->
-            PluginManager.deletePlugin(File(onlinePlugin.filePath))
-        }
-        context.setKey(PLUGINS_KEY, emptyArray<PluginData>())
+        // Keep repositories and extensions installed by the user. DE-FLIX's curated
+        // bundle is additive; it must never wipe the user's existing plugin setup.
         // Remove extensions bundled by older DE-FLIX builds but no longer selected.
         val currentBundle = bundledFiles.toSet()
         pluginDirectory.listFiles()
@@ -99,18 +87,17 @@ object BundledExtensions {
             }
         }
 
-        // Kellerkino is the first-run homepage; preserve a valid existing selection.
-        val preferredHomepage = if ("Kellerkino" in loadedApiNames) {
-            "Kellerkino"
-        } else {
+        // EinschaltenIn is the agreed DE-FLIX startup source.
+        // If it is not bundled yet, keep a valid current provider rather than
+        // assigning a homepage that cannot be loaded.
+        val preferredHomepage = if ("EinschaltenIn" in loadedApiNames) {
             "EinschaltenIn"
+        } else {
+            loadedApiNames.firstOrNull()
         }
         val savedHomepage = DataStoreHelper.currentHomePage
-        if (savedHomepage.isNullOrBlank() ||
-            savedHomepage in setOf("FilmPalast", "Kinoger", "Megakino", "KellerKino") ||
-            savedHomepage !in loadedApiNames
-        ) {
-            DataStoreHelper.currentHomePage = preferredHomepage
+        if (savedHomepage.isNullOrBlank() || savedHomepage !in loadedApiNames) {
+            preferredHomepage?.let { DataStoreHelper.currentHomePage = it }
         }
 
         if (loadedCount > 0) {
