@@ -1,0 +1,134 @@
+name: DE-FLIX Germany test APK
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/de-test-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: de-flix-germany-test-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Bundle verified German public-service providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir='app/src/main/assets/bundled-plugins'
+          mkdir -p "$dir"
+          rm -f "$dir"/*.cs3
+          declare -A hashes=(
+            [ARD]="7ed6113b0f2cc76977a02db849cce534b702dc76a1712d74a776501ca5d4ea5a"
+            [Arte]="8b4e4168918b71d5c7461ea695a182c7f2499bb2fa72c58cb279aa3f3b49e86e"
+            [ZDF]="2389355e0229911f3519f63ebb60ffb7049807b20e6d7229072ad7281073f31f"
+          )
+          for plugin in ARD Arte ZDF; do
+            file="$dir/$plugin.cs3"
+            curl --fail --location --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/$plugin.cs3" --output "$file"
+            echo "${hashes[$plugin]}  $file" | sha256sum --check -
+          done
+
+      - name: Smoke-test Netzkino public catalog and stream
+        id: netzkino
+        continue-on-error: true
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          from urllib.parse import quote
+          base = 'https://api.netzkino.de.simplecache.net/capi-2.0a'
+          headers = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://www.netzkino.de/'}
+          req = urllib.request.Request(base + '/index.json?d=www', headers=headers)
+          with urllib.request.urlopen(req, timeout=20) as r:
+              index = json.loads(r.read().decode('utf-8'))
+          posts = [p for c in index.get('homepage_categories', []) for p in c.get('posts', [])]
+          for post in posts:
+              streams = (post.get('custom_fields') or {}).get('Streaming') or []
+              if not streams:
+                  continue
+              url = 'https://pmd.netzkino-seite.netzkino.de/' + quote(streams[0], safe='/') + '.mp4'
+              req = urllib.request.Request(url, headers={**headers, 'Range': 'bytes=0-0'})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  chunk = r.read(1)
+                  ctype = (r.headers.get('Content-Type') or '').lower()
+                  if r.status not in (200, 206) or not chunk or 'video' not in ctype:
+                      raise RuntimeError('Netzkino stream did not return playable video bytes')
+              print('Netzkino smoke test passed:', post.get('title', 'untitled'))
+              break
+          else:
+              raise RuntimeError('No playable Netzkino title found')
+          PY
+
+      - name: Bundle Netzkino provider after successful smoke test
+        if: steps.netzkino.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          file='app/src/main/assets/bundled-plugins/Netzkino.cs3'
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/Bnyro/GermanProviders/builds/Netzkino.cs3' --output "$file"
+          echo 'ad0dcc0bad379949e5bb339597e9faaf61515c7f14c109bd8bd544362cb40363  '"$file" | sha256sum --check -
+
+      - name: Bundle official YouTube and Internet Archive providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/recloudstream/extensions/builds'
+          dir='app/src/main/assets/bundled-plugins'
+          curl --fail --location --retry 3 "$base/YoutubeProvider.cs3" --output "$dir/YoutubeProvider.cs3"
+          echo 'a246eb1584cec9e69ba8c50136b9e8dc11a2fc0ab225710c31ad66c2ec4f4efe  '"$dir/YoutubeProvider.cs3" | sha256sum --check -
+          curl --fail --location --retry 3 "$base/InternetArchiveProvider.cs3" --output "$dir/InternetArchiveProvider.cs3"
+          echo '54f3de560bebeff2e4a10d1163f6146313c59061d21c3a230125611f01b531eb  '"$dir/InternetArchiveProvider.cs3" | sha256sum --check -
+
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.android/debug.keystore
+          key: deflix-debug-keystore-v2
+
+      - name: Create stable debug signing key if missing
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
+      - name: Save stable debug signing key
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/.android/debug.keystore
+          key: deflix-debug-keystore-v2
+
+      - name: Build Android APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleStableDebug
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DE-FLIX-Germany-test
+          path: app/build/outputs/apk/stable/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
