@@ -1,19 +1,14 @@
 name: Pre-release
 
+# This upstream release workflow requires private GitHub App credentials and
+# the upstream signing keystore. Keep it manual in this fork so it cannot
+# break ordinary test APK builds.
 on:
-  push:
-    branches: [ master ]
-    paths-ignore:
-      - '*.md'
-      - '*.json'
-      - '**/wcokey.txt'
+  workflow_dispatch:
 
 concurrency:
   group: "pre-release"
   cancel-in-progress: true
-
-permissions:
-  contents: write
 
 jobs:
   build:
