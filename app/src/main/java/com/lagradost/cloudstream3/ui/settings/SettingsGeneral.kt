@@ -337,7 +337,7 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
             val ctx = context ?: return@setOnPreferenceClickListener true
             val sites = listOf("zona.mobi", "w1.zona.im", "pornav.net", "kinokiste.club", "megakino.org")
             val progress = AlertDialog.Builder(ctx, R.style.AlertDialogCustom)
-                .setTitle("DE-FLIX GPR — Website-Prüfung")
+                .setTitle("DE FLIX GPR — Website-Prüfung")
                 .setMessage("Prüfe HTTPS und Server-Erreichbarkeit…")
                 .setNegativeButton(android.R.string.cancel, null)
                 .create()

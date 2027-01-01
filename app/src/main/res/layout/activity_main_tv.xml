@@ -21,60 +21,41 @@
             app:layout_constraintBottom_toTopOf="@+id/cast_mini_controller_holder"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/nav_view"
             app:navGraph="@navigation/mobile_navigation" />
 
+        <!-- Never shown on TV, the menu is nav_view at the top. Kept empty because the activity
+             shares one binding class with the phone layout. -->
         <com.google.android.material.navigationrail.NavigationRailView
             android:id="@+id/nav_rail_view"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/primaryGrayBackground"
-            android:descendantFocusability="afterDescendants"
-            android:maxWidth="@dimen/nav_rail_view_width"
-            android:minWidth="@dimen/nav_rail_view_width"
-            app:collapsedItemMinHeight="0dp"
-            app:expanded="true"
-            app:expandedItemMinHeight="0dp"
-            app:expandedMaxWidth="220dp"
-
-            app:headerLayout="@layout/rail_header"
-            app:itemActiveIndicatorStyle="@style/CustomIndicator"
-            app:itemIconSize="20dp"
-            app:itemIconTint="@color/item_select_color_tv"
-            app:itemTextAppearanceActive="@style/DEFLIXNavigationRailLabel"
-            app:itemTextAppearanceInactive="@style/DEFLIXNavigationRailLabel"
-
-            app:itemMinHeight="0dp"
-            app:itemPaddingBottom="0dp"
-            app:itemPaddingTop="0dp"
-            app:itemSpacing="0dp"
-            app:itemTextColor="@color/item_select_color_tv"
-            app:labelVisibilityMode="labeled"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:menu="@menu/side_nav_menu"
-            app:menuGravity="top">
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <include layout="@layout/rail_footer" />
-
-        </com.google.android.material.navigationrail.NavigationRailView>
-
+        <!-- Centered top menu -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/nav_view"
             android:layout_width="0dp"
-            android:layout_height="@dimen/nav_view_height"
-            android:background="?attr/primaryGrayBackground"
-            android:visibility="gone"
-            app:itemIconTint="@color/item_select_color"
-            app:itemTextAppearanceActive="@style/DEFLIXNavigationRailLabel"
-            app:itemTextAppearanceInactive="@style/DEFLIXNavigationRailLabel"
-            app:itemTextColor="@color/item_select_color"
-            app:labelVisibilityMode="unlabeled"
-
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_height="@dimen/top_nav_view_height"
+            android:minHeight="@dimen/top_nav_view_height"
+            android:background="?attr/primaryBlackBackground"
+            app:elevation="0dp"
+            app:horizontalItemTextAppearanceActive="@style/DEFLIXTopNavigationLabel"
+            app:horizontalItemTextAppearanceInactive="@style/DEFLIXTopNavigationLabel"
+            app:itemBackground="@drawable/top_nav_item_background"
+            app:itemGravity="center"
+            app:itemIconGravity="start"
+            app:itemIconSize="20dp"
+            app:itemIconTint="@color/top_nav_item_color"
+            app:itemTextColor="@color/top_nav_item_color"
+            app:labelVisibilityMode="labeled"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:menu="@menu/bottom_nav_menu" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:menu="@menu/bottom_nav_menu"
+            app:paddingBottomSystemWindowInsets="false" />
 
         <LinearLayout
             android:id="@+id/cast_mini_controller_holder"
@@ -82,7 +63,7 @@
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/nav_rail_view"
+            app:layout_constraintStart_toStartOf="parent"
             tools:layout_height="100dp">
             <!--com.google.android.gms.cast.framework.media.widget.MiniControllerFragment-->
             <fragment

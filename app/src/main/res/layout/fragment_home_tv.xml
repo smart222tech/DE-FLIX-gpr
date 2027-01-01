@@ -27,7 +27,6 @@
             android:id="@+id/home_loading_shimmer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="60dp"
             android:orientation="vertical"
             app:shimmer_auto_start="true"
             app:shimmer_base_alpha="0.2"
@@ -150,19 +149,24 @@
             android:textStyle="bold"
             android:gravity="start"
             android:layout_gravity="start"
-            android:layout_margin="10dp" />
+            android:layout_margin="20dp"
+            android:shadowColor="#B0000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="4" />
 
     <LinearLayout
         android:id="@+id/home_api_holder"
         android:layout_width="wrap_content"
         android:layout_height="40dp"
         android:layout_gravity="end"
-        android:layout_margin="10dp"
+        android:layout_margin="20dp"
         android:background="@drawable/player_button_tv_attr"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_change_api"
+            android:nextFocusUp="@id/navigation_home"
             style="@style/RegularButtonTV"
             android:layout_width="wrap_content"
             android:layout_gravity="center_vertical"
@@ -179,6 +183,7 @@
 
         <ImageView
             android:id="@+id/home_preview_settings_button"
+            android:nextFocusUp="@id/navigation_home"
             android:layout_width="50dp"
             android:layout_height="match_parent"
             android:layout_gravity="end"
@@ -204,7 +209,7 @@
             android:focusable="true"
             android:nextFocusLeft="@id/home_preview_settings_button"
             android:nextFocusRight="@id/home_preview_search_button"
-            android:nextFocusUp="@id/home_preview_reload_provider"
+            android:nextFocusUp="@id/navigation_home"
             android:nextFocusDown="@id/home_preview_info_btt"
             android:padding="10dp"
             tools:visibility="visible"
@@ -215,6 +220,7 @@
 
         <ImageView
             android:id="@+id/home_preview_search_button"
+            android:nextFocusUp="@id/navigation_home"
             android:layout_width="50dp"
             android:layout_height="match_parent"
             android:layout_gravity="end"
@@ -232,6 +238,7 @@
 
         <ImageView
             android:id="@+id/home_random_button_tv"
+            android:nextFocusUp="@id/navigation_home"
             android:layout_width="50dp"
             android:layout_height="match_parent"
             android:layout_gravity="end"
@@ -251,6 +258,7 @@
         <ImageView
             android:visibility="gone"
             android:id="@+id/home_switch_account"
+            android:nextFocusUp="@id/navigation_home"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_gravity="end"

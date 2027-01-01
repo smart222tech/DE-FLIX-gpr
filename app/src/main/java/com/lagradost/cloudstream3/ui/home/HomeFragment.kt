@@ -18,7 +18,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
-import androidx.core.view.doOnLayout
+import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -27,6 +27,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
@@ -86,7 +87,6 @@ import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
 import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.UIHelper.popupMenuNoIconsAndNoStringRes
-import com.lagradost.cloudstream3.utils.UIHelper.toPx
 
 private const val TAG = "HomeFragment"
 
@@ -775,35 +775,28 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             // 3. We cant mirror the view in the recyclerview as then it causes focus issues when swaping out the mirror view
                             //
                             // This means that if we want to have a parent view to the recyclerview we are out of luck
-                            // Instead this uses getLocationInWindow to calculate how much the view should be scrolled
-                            // as recyclerView has no scrollY (always 0)
+                            // Instead this uses the top of the header to calculate how much the view
+                            // should be scrolled as recyclerView has no scrollY (always 0)
                             //
                             // Then it manually "scrolls" it to the correct position
-                            //
-                            // Hopefully getLocationInWindow acts correctly on all devices
-                            val rect = IntArray(2)
-                            view.getLocationInWindow(rect)
                             scrollParent.isVisible = true
-                            scrollParent.translationY = rect[1].toFloat() - 60.toPx
+                            scrollParent.translationY = view.top.toFloat()
 
                             // Move the TV layout real time clock out of the way too
                             // We check if we have the correct layout and if the clock is enabled
                             if(isLayout(TV) && binding.homeClock.isVisible) {
-                                val scrollParent = binding.homeClock
-
-                                val rect = IntArray(2)
-                                view.getLocationInWindow(rect)
-                                scrollParent.isVisible = true
-                                scrollParent.translationY = rect[1].toFloat() - 60.toPx
+                                binding.homeClock.translationY = view.top.toFloat()
                             }
                         }
                     }
                     super.onScrolled(recyclerView, dx, dy)
-                    updateTvRailFocus()
+                    updateTvMenuFocus()
                 }
             })
 
-            homeMasterRecycler.doOnLayout { updateTvRailFocus() }
+            homeMasterRecycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                updateTvMenuFocus()
+            }
 
         }
 
@@ -978,26 +971,23 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }*/
     }
 
-    private fun updateTvRailFocus() {
+    private fun updateTvMenuFocus() {
         if (!isLayout(TV or EMULATOR)) return
         // home_api_holder is glued to the header row's top by the mirror logic in
-        // the scroll listener above. Only target the provider button while the
-        // holder is actually on screen; once the header scrolls off (y < 0) let
-        // the rail fall back to default focus search so RIGHT enters content rows
+        // the scroll listener above. Only target the header while it is actually on
+        // screen; once it scrolls off (y < 0) let the menu fall back to default focus
+        // search so DOWN enters content rows
         val holder = binding?.homeApiHolder
-        val target =
-            if (holder != null && holder.isVisible && holder.y >= 0f) R.id.home_change_api
-            else View.NO_ID
-        val rail = activity?.findViewById<View>(R.id.nav_rail_view) ?: return
-        rail.nextFocusRightId = target
-        for (focusView in arrayOf(
-            R.id.navigation_downloads,
-            R.id.navigation_home,
-            R.id.navigation_search,
-            R.id.navigation_library,
-            R.id.navigation_settings,
-        )) {
-            rail.findViewById<View>(focusView)?.nextFocusRightId = target
+        val headerVisible = holder != null && holder.isVisible && holder.y >= 0f
+        val banner = binding?.homeMasterRecycler?.findViewById<View>(R.id.home_preview_info_btt)
+        val target = when {
+            !headerVisible -> View.NO_ID
+            banner?.isShown == true -> R.id.home_preview_info_btt
+            else -> R.id.home_change_api
+        }
+        val menuView = activity?.findViewById<BottomNavigationView>(R.id.nav_view) ?: return
+        for (item in menuView.menu.children) {
+            menuView.findViewById<View>(item.itemId)?.nextFocusDownId = target
         }
     }
 
