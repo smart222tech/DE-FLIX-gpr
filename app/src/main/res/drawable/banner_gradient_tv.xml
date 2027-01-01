@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fades the banner into the page at the bottom, and darkens the left side behind the text. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="0"
+                android:startColor="#CC000000"
+                android:centerColor="#40000000"
+                android:endColor="#00000000"
+                android:centerX="0.5" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:angle="90"
+                android:startColor="?attr/primaryBlackBackground"
+                android:centerColor="#00000000"
+                android:endColor="#00000000"
+                android:centerY="0.4" />
+        </shape>
+    </item>
+</layer-list>

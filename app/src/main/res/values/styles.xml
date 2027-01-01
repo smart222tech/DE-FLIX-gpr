@@ -711,6 +711,14 @@
         <item name="android:tag">@string/tv_no_focus_tag</item>
     </style>
 
+    <!-- Solid white when focused by the remote, translucent otherwise -->
+    <style name="BannerButton" parent="NiceButton">
+        <item name="backgroundTint">@color/banner_button_background</item>
+        <item name="iconTint">@color/banner_button_content</item>
+        <item name="android:textColor">@color/banner_button_content</item>
+        <item name="android:foreground">@null</item>
+    </style>
+
     <style name="WhiteButton" parent="NiceButton">
         <item name="strokeColor">?attr/iconGrayBackground</item>
         <item name="backgroundTint">?attr/textColor</item>

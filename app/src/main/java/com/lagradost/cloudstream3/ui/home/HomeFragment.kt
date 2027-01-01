@@ -979,10 +979,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         // search so DOWN enters content rows
         val holder = binding?.homeApiHolder
         val headerVisible = holder != null && holder.isVisible && holder.y >= 0f
-        val banner = binding?.homeMasterRecycler?.findViewById<View>(R.id.home_preview_info_btt)
+        val banner = binding?.homeMasterRecycler?.findViewById<View>(R.id.home_preview_play_btt)
         val target = when {
             !headerVisible -> View.NO_ID
-            banner?.isShown == true -> R.id.home_preview_info_btt
+            banner?.isShown == true -> R.id.home_preview_play_btt
             else -> R.id.home_change_api
         }
         val menuView = activity?.findViewById<BottomNavigationView>(R.id.nav_view) ?: return

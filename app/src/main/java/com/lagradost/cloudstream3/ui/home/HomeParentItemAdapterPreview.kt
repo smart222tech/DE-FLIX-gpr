@@ -406,6 +406,17 @@ class HomeParentItemAdapterPreview(
                 homePreviewTags.isGone =
                     item.tags.isNullOrEmpty()
 
+                homePreviewPlayBtt.setOnClickListener { view ->
+                    viewModel.click(
+                        LoadClickCallback(
+                            START_ACTION_RESUME_LATEST,
+                            view,
+                            position,
+                            item
+                        )
+                    )
+                }
+
                 homePreviewInfoBtt.setOnClickListener { view ->
                     viewModel.click(
                         LoadClickCallback(0, view, position, item)
@@ -609,21 +620,24 @@ class HomeParentItemAdapterPreview(
                 // A workaround to the focus problem of always centering the view on focus
                 // as that causes higher android versions to stretch the ui when switching between shows
                 var lastFocusTimeoutMs = 0L
-                homePreviewInfoBtt.setOnFocusChangeListener { view, hasFocus ->
+                val centerBanner = View.OnFocusChangeListener { _, hasFocus ->
                     val lastFocusMs = lastFocusTimeoutMs
                     // Always reset timer, as we only want to update
                     // it if we have not interacted in half a second
                     lastFocusTimeoutMs = System.currentTimeMillis()
-                    if (!hasFocus) return@setOnFocusChangeListener
+                    if (!hasFocus) return@OnFocusChangeListener
                     if (lastFocusMs + 500L < System.currentTimeMillis()) {
-                        MainActivity.centerView(view)
+                        // The whole banner, as the buttons are at the bottom of it
+                        MainActivity.centerView(homePreviewBanner)
                     }
                 }
+                homePreviewPlayBtt.onFocusChangeListener = centerBanner
+                homePreviewInfoBtt.onFocusChangeListener = centerBanner
 
                 homePreviewHiddenNextFocus.setOnFocusChangeListener { _, hasFocus ->
                     if (!hasFocus) return@setOnFocusChangeListener
                     previewViewpager.setCurrentItem(previewViewpager.currentItem + 1, true)
-                    homePreviewInfoBtt.requestFocus()
+                    homePreviewPlayBtt.requestFocus()
                 }
 
                 homePreviewHiddenPrevFocus.setOnFocusChangeListener { _, hasFocus ->
@@ -635,8 +649,7 @@ class HomeParentItemAdapterPreview(
                         )?.requestFocus()
                     } else {
                         previewViewpager.setCurrentItem(previewViewpager.currentItem - 1, true)
-                        binding.homePreviewInfoBtt.requestFocus()
-                        //binding.homePreviewPlayBtt.requestFocus()
+                        homePreviewPlayBtt.requestFocus()
                     }
                 }
             }
@@ -690,7 +703,7 @@ class HomeParentItemAdapterPreview(
                     previewViewpagerText.isVisible = true
                     alternativeAccountPadding?.isVisible = false
                     (binding as? FragmentHomeHeadTvBinding)?.apply {
-                        homePreviewInfoBtt.isVisible = true
+                        homePreviewBanner.isVisible = true
                     }
                     // Explicitly bind the current item to ensure instant loading
                     val currentPos = previewViewpager.currentItem
@@ -716,7 +729,7 @@ class HomeParentItemAdapterPreview(
                     previewViewpagerText.isVisible = false
                     alternativeAccountPadding?.isVisible = true
                     (binding as? FragmentHomeHeadTvBinding)?.apply {
-                        homePreviewInfoBtt.isVisible = false
+                        homePreviewBanner.isVisible = false
                         // No banner to overlay, so make room for home_api_holder instead
                         homeNonePadding.updateLayoutParams { height = 60.toPx }
                     }

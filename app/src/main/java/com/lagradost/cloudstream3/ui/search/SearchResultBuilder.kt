@@ -33,6 +33,18 @@ import com.lagradost.cloudstream3.utils.getImageFromDrawable
 object SearchResultBuilder {
     private val showCache: MutableMap<String, Boolean> = mutableMapOf()
 
+    /** How much a card grows when it is focused by the remote */
+    private const val FOCUSED_SCALE = 1.1f
+    private const val FOCUS_ANIMATION_MS = 150L
+
+    private fun zoomOnFocus(view: View, focused: Boolean) {
+        if (!isLayout(TV)) return
+        val scale = if (focused) FOCUSED_SCALE else 1.0f
+        // Draw above the neighbouring cards
+        view.translationZ = if (focused) 1.0f else 0.0f
+        view.animate().scaleX(scale).scaleY(scale).setDuration(FOCUS_ANIMATION_MS).start()
+    }
+
     fun updateCache(context: Context?) {
         if (context == null) return
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
@@ -238,6 +250,7 @@ object SearchResultBuilder {
         }*/
 
         itemView.setOnFocusChangeListener { view, b ->
+            zoomOnFocus(view, b)
             focus(view, b)
         }
 
