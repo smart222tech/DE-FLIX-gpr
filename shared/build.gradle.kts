@@ -49,6 +49,10 @@ kotlin {
             implementation(libs.ktor.client.darwin)
         }
 
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+
         jvmMain.dependencies {
             implementation(libs.ktor.client.java)
         }

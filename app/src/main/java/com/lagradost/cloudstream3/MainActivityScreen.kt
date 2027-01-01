@@ -163,7 +163,7 @@ object MainActivityScreen : Screen {
                 title = stringResource(
                     R.string.new_update_format,
                     (state.oldSha ?: BuildConfig.VERSION_NAME),
-                    (state.newSha ?: state.file.displayName)
+                    (state.newSha ?: state.file.tagName)
                 )
                 body = {
                     Text(
