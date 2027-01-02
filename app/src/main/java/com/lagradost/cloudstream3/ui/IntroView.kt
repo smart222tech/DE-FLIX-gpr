@@ -199,7 +199,7 @@ class IntroView(context: Context, private val withSound: Boolean) : View(context
         private const val BRAND_LENGTH = 7
         private const val CREDIT = "by PVUL"
 
-        const val DURATION_MS = 7000L
+        const val DURATION_MS = 6300L
         private const val FADE_MS = 600L
         private const val LETTER_MS = 110L
         private const val CREDIT_MS = 1500L
