@@ -118,6 +118,9 @@ class UIPreferences(preferences: PreferenceStore) {
     val posterShowEpisode = preferences.getBoolean(
         "show_episode_text_key", true
     )
+    val showIntro = preferences.getBoolean(
+        "show_intro_key", true
+    )
     val showClock = preferences.getBoolean(
         "tv_layout_clock_key", true
     )

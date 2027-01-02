@@ -90,6 +90,12 @@
             android:key="@string/show_player_metadata_key"
             android:title="@string/show_player_metadata_overlay" />
         <SwitchPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_baseline_play_arrow_24"
+            android:key="@string/show_intro_key"
+            android:summary="@string/show_intro_des"
+            android:title="@string/show_intro" />
+        <SwitchPreference
                 android:icon="@drawable/ic_baseline_clock_24"
                 android:summary="@string/tv_layout_clock_settings_des"
                 android:title="@string/tv_layout_clock_settings"

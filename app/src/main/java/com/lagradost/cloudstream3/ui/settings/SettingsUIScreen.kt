@@ -206,6 +206,12 @@ object SettingsUIScreen : SearchableSettings {
                         icon = painterResource(R.drawable.metadata_overlay_icon)
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        preference = settings.ui.showIntro,
+                        title = stringResource(R.string.show_intro),
+                        subtitle = stringResource(R.string.show_intro_des),
+                        icon = painterResource(R.drawable.ic_baseline_play_arrow_24),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
                         preference = settings.ui.showClock,
                         title = stringResource(R.string.tv_layout_clock_settings),
                         subtitle = stringResource(R.string.tv_layout_clock_settings_des),

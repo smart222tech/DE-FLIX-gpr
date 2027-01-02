@@ -203,7 +203,7 @@
     <string name="used_storage">Belegt</string>
     <string name="app_storage">App</string>
     <string name="movies">Filme</string>
-    <string name="tv_series">TV-Serien</string>
+    <string name="tv_series">Serien</string>
     <string name="cartoons">Trickfilme</string>
     <string name="anime">Anime</string>
     <string name="torrent">Torrents</string>
@@ -766,4 +766,16 @@
     <string name="edit_profile_image_default">Standardbilder</string>
     <string name="installed_plugins">Installierte Plugins</string>
     <string name="tunneled_playback">Getunnelte Wiedergabe</string>
+    <string name="error_file_io_toast">Fehler beim Schreiben der Datei. Versuche es mit einem neuen Download-Ordner.</string>
+    <string name="error_file_unknown_toast">Fehler beim Herunterladen der Datei. Versuche es noch einmal.</string>
+    <string name="error_file_invalid_toast">Die Download-Quelle ist ungültig. Versuche eine andere Quelle.</string>
+    <string name="error_settings_invalid_toast">Ungültige Download-Einstellungen.</string>
+    <string name="start_paused_settings">Videos pausiert starten</string>
+    <string name="start_paused_settings_des">Weniger Stress bei der Auswahl der Quelle</string>
+    <string name="compressor_setting_summary">Kompressor-Regler im Player anzeigen (gleicht laute und leise Töne aus)</string>
+    <string name="compressor_preset_dialog">Dialogverstärkung</string>
+    <string name="compressor_makeup_label">Pegelanhebung: +%d dB</string>
+    <string name="tunneled_playback_desc">Die getunnelte Wiedergabe kann Ruckler bei 4K-Videos verringern, auf nicht unterstützten Geräten aber auch Wiedergabeprobleme verursachen</string>
+    <string name="show_intro">Startanimation</string>
+    <string name="show_intro_des">Beim Start das Logo mit Ton anzeigen. Jede Taste überspringt es</string>
 </resources>

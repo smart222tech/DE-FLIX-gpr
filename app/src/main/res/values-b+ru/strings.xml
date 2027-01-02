@@ -771,4 +771,6 @@
     <string name="edit_profile_image_picker">Выбор изображения</string>
     <string name="edit_profile_image_default">Изображения по умолчанию</string>
     <string name="installed_plugins">Установленные плагины</string>
+    <string name="show_intro">Заставка при запуске</string>
+    <string name="show_intro_des">Показывать логотип со звуком при запуске. Любая кнопка пропускает её</string>
 </resources>

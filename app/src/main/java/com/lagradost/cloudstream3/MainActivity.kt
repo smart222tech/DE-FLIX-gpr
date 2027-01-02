@@ -104,6 +104,7 @@ import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.SyncWatchType
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_NAVIGATE_TO
+import com.lagradost.cloudstream3.ui.IntroView
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.library.LibraryViewModel
 import com.lagradost.cloudstream3.ui.player.BasicLink
@@ -682,8 +683,33 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    private var introView: IntroView? = null
+
+    /** The button that skipped the intro, the rest of that press should not do anything else */
+    private var introSkipKey: Int? = null
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val intro = introView?.takeIf { it.isAttachedToWindow }
+        if (intro != null && IntroView.isSkipKey(event)) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                introSkipKey = event.keyCode
+                intro.finish()
+                introView = null
+            }
+            return true
+        }
+        if (introSkipKey == event.keyCode) {
+            if (event.action == KeyEvent.ACTION_UP) introSkipKey = null
+            if (event.action == KeyEvent.ACTION_UP || event.repeatCount > 0) return true
+        }
+        return CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        introView?.finish()
+        introView = null
+    }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
         CommonActivity.onKeyDown(this, keyCode, event) ?: super.onKeyDown(keyCode, event)
@@ -1322,6 +1348,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         } catch (t: Throwable) {
             showToast(txt(R.string.unable_to_inflate, t.message ?: ""), Toast.LENGTH_LONG)
             null
+        }
+        if (IntroView.shouldShow(this, isRecreated = savedInstanceState != null)) {
+            introView = IntroView.show(this)
         }
 
         binding?.apply {
