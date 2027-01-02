@@ -252,7 +252,7 @@ object SettingsGeneralScreen : SearchableSettings {
                 title = stringResource(R.string.pref_category_links),
                 preferenceItems = persistentListOf(
                     Preference.PreferenceItem.TextPreference(
-                        title = "DE-FLIX GPR",
+                        title = "DE FLIX GPR",
                         subtitle = "github.com/smart222tech/DE-FLIX-gpr",
                         icon = painterResource(R.drawable.ic_github_logo),
                         onClick = {

@@ -133,4 +133,19 @@
             tools:progress="50" />
 
     </FrameLayout>
+
+    <!-- TV only, shown by SearchResultBuilder in place of the circle -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/watch_progress_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:visibility="gone"
+        app:indicatorColor="?attr/colorPrimary"
+        app:trackColor="#80808080"
+        app:trackCornerRadius="0dp"
+        app:trackStopIndicatorSize="0dp"
+        app:indicatorTrackGapSize="0dp"
+        app:trackThickness="4dp"
+        tools:progress="50" />
 </androidx.cardview.widget.CardView>

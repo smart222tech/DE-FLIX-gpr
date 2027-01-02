@@ -64,7 +64,8 @@ object MainActivityScreen : Screen {
                 remoteContentType = APK_CONTENT_TYPE,
                 versionName = BuildConfig.VERSION_NAME,
                 isPrerelease = BuildConfig.FLAVOR == "prerelease",
-                isDebug = BuildConfig.DEBUG,
+                // The APK we distribute is a debug build, so it has to look for updates as well
+                isDebug = false,
                 buildSha = activity.currentCommitHash(),
                 settings = settings,
                 updater = ApkUpdater,
@@ -162,7 +163,7 @@ object MainActivityScreen : Screen {
                 title = stringResource(
                     R.string.new_update_format,
                     (state.oldSha ?: BuildConfig.VERSION_NAME),
-                    (state.newSha ?: state.file.displayName)
+                    (state.newSha ?: state.file.tagName)
                 )
                 body = {
                     Text(

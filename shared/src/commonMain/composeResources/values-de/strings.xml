@@ -1,0 +1,11 @@
+<resources>
+    <string name="none">Keine</string>
+    <string name="no_results_found">Keine Ergebnisse gefunden</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="transparency">Transparenz</string>
+    <string name="luminance">Helligkeit</string>
+    <string name="color">Farbe</string>
+    <string name="color_wheel">Farbkreis</string>
+    <string name="action_bar_up_description">Nach oben navigieren</string>
+</resources>

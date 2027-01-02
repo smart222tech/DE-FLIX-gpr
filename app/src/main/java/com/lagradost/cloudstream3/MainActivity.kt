@@ -57,6 +57,7 @@ import com.google.android.gms.cast.framework.SessionManager
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.snackbar.Snackbar
 import com.google.common.collect.Comparators.min
@@ -103,6 +104,7 @@ import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.SyncWatchType
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_NAVIGATE_TO
+import com.lagradost.cloudstream3.ui.IntroView
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.library.LibraryViewModel
 import com.lagradost.cloudstream3.ui.player.BasicLink
@@ -555,16 +557,12 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            navRailView.isVisible = isNavVisible && isLandscape()
-            navView.isVisible = isNavVisible && !isLandscape()
-            navHostFragment.apply {
-                val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
-                layoutParams =
-                    (navHostFragment.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                        marginStart =
-                            if (isNavVisible && isLandscape() && isLayout(TV or EMULATOR)) marginPx else 0
-                    }
-            }
+            // TV has navView as a centered menu at the top, phones have it at the bottom
+            // and swap it for the rail in landscape.
+            val isTopMenu = isLayout(TV or EMULATOR)
+            navRailView.isVisible = isNavVisible && isLandscape() && !isTopMenu
+            navView.isVisible = isNavVisible && (isTopMenu || !isLandscape())
+            root.findViewById<View>(R.id.top_nav_brand)?.isVisible = navView.isVisible
 
             /**
              * We need to make sure if we return to a sub-fragment,
@@ -595,7 +593,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_download_child,
                     R.id.navigation_download_queue
                 ) -> {
-                    navRailView.menu.findItem(R.id.navigation_downloads).isChecked = true
+                    navRailView.menu.findItem(R.id.navigation_downloads)?.isChecked = true
                     navView.menu.findItem(R.id.navigation_downloads).isChecked = true
                 }
 
@@ -613,7 +611,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_settings_plugins,
                     R.id.navigation_test_providers
                 ) -> {
-                    navRailView.menu.findItem(R.id.navigation_settings).isChecked = true
+                    navRailView.menu.findItem(R.id.navigation_settings)?.isChecked = true
                     navView.menu.findItem(R.id.navigation_settings).isChecked = true
                 }
             }
@@ -685,8 +683,33 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    private var introView: IntroView? = null
+
+    /** The button that skipped the intro, the rest of that press should not do anything else */
+    private var introSkipKey: Int? = null
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val intro = introView?.takeIf { it.isAttachedToWindow }
+        if (intro != null && IntroView.isSkipKey(event)) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                introSkipKey = event.keyCode
+                intro.finish()
+                introView = null
+            }
+            return true
+        }
+        if (introSkipKey == event.keyCode) {
+            if (event.action == KeyEvent.ACTION_UP) introSkipKey = null
+            if (event.action == KeyEvent.ACTION_UP || event.repeatCount > 0) return true
+        }
+        return CommonActivity.dispatchKeyEvent(this, event) ?: super.dispatchKeyEvent(event)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        introView?.finish()
+        introView = null
+    }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
         CommonActivity.onKeyDown(this, keyCode, event) ?: super.onKeyDown(keyCode, event)
@@ -763,6 +786,17 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
     private fun NavDestination.matchDestination(@IdRes destId: Int): Boolean =
         hierarchy.any { it.id == destId }
 
+    /** Left and right walks through the menu and stops at both ends */
+    private fun setupTopMenuFocus(menuView: BottomNavigationView) {
+        val items = menuView.menu.children
+            .mapNotNull { menuView.findViewById<View?>(it.itemId) }
+            .toList()
+        items.forEachIndexed { index, view ->
+            view.nextFocusLeftId = (items.getOrNull(index - 1) ?: view).id
+            view.nextFocusRightId = (items.getOrNull(index + 1) ?: view).id
+        }
+    }
+
     private var lastNavTime = 0L
     private fun onNavDestinationSelected(item: MenuItem, navController: NavController): Boolean {
         val currentTime = System.currentTimeMillis()
@@ -794,35 +828,17 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             return false
         }
 
-        // Make all nav buttons focus on this specific view when nextFocusRightId
+        // Make all nav buttons focus on this specific view when pressing down from the top menu
         val targetView = when {
-            providerName != null -> R.id.home_master_recycler
             destinationId == R.id.navigation_search -> R.id.main_search
             destinationId == R.id.navigation_library -> R.id.main_search
             destinationId == R.id.navigation_downloads -> R.id.download_appbar
-            else -> null
+            else -> View.NO_ID // Let android decide, HomeFragment sets its own target
         }
-        if (targetView != null && isLayout(TV or EMULATOR)) {
-            val fromView = binding?.navRailView
-            if (fromView != null) {
-                fromView.nextFocusRightId = targetView
-
-                for (focusView in arrayOf(
-                    R.id.navigation_downloads,
-                    R.id.navigation_home,
-                    R.id.navigation_search,
-                    R.id.navigation_library,
-                    R.id.navigation_settings,
-                    R.id.navigation_provider_kellerkino,
-                    R.id.navigation_provider_einschaltenin,
-                    R.id.navigation_provider_ard,
-                    R.id.navigation_provider_arte,
-                    R.id.navigation_provider_zdf,
-                    R.id.navigation_provider_flixitv,
-                    R.id.navigation_provider_filmfrei24,
-                    R.id.navigation_provider_huhu,
-                )) {
-                    fromView.findViewById<View?>(focusView)?.nextFocusRightId = targetView
+        if (isLayout(TV or EMULATOR)) {
+            binding?.navView?.let { menuView ->
+                for (menuItem in menuView.menu.children) {
+                    menuView.findViewById<View?>(menuItem.itemId)?.nextFocusDownId = targetView
                 }
             }
         }
@@ -1302,7 +1318,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 if (isLayout(TV)) {
                     // Put here any button you don't want focusing it to center the view
                     val exceptionButtons = listOf(
-                        //R.id.home_preview_play_btt,
+                        R.id.home_preview_play_btt,
                         R.id.home_preview_info_btt,
                         R.id.home_preview_hidden_next_focus,
                         R.id.home_preview_hidden_prev_focus,
@@ -1333,14 +1349,27 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             showToast(txt(R.string.unable_to_inflate, t.message ?: ""), Toast.LENGTH_LONG)
             null
         }
+        if (IntroView.shouldShow(this, isRecreated = savedInstanceState != null)) {
+            introView = IntroView.show(this)
+        }
 
         binding?.apply {
-            fixSystemBarsPadding(
-                navView,
-                heightResId = R.dimen.nav_view_height,
-                padTop = false,
-                overlayCutout = false
-            )
+            if (isLayout(TV or EMULATOR)) {
+                // At the top, so there is no navigation bar to make room for
+                fixSystemBarsPadding(
+                    navView,
+                    padTop = false,
+                    padBottom = false,
+                    overlayCutout = false
+                )
+            } else {
+                fixSystemBarsPadding(
+                    navView,
+                    heightResId = R.dimen.nav_view_height,
+                    padTop = false,
+                    overlayCutout = false
+                )
+            }
 
             fixSystemBarsPadding(
                 navRailView,
@@ -1731,8 +1760,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         val rippleColor = ColorStateList.valueOf(getResourceColor(R.attr.colorPrimary, 0.1f))
 
         binding?.navView?.apply {
-            itemRippleColor = rippleColor
-            itemActiveIndicatorColor = rippleColor
+            if (isLayout(TV or EMULATOR)) {
+                // top_nav_item_background shows both focus and selection
+                isItemActiveIndicatorEnabled = false
+                // The labels do not fit next to the icons on narrow screens
+                if (resources.configuration.screenWidthDp < 600) {
+                    labelVisibilityMode = NavigationBarView.LABEL_VISIBILITY_UNLABELED
+                }
+                setupTopMenuFocus(this)
+            } else {
+                itemRippleColor = rippleColor
+                itemActiveIndicatorColor = rippleColor
+            }
             setupWithNavController(navController)
             setOnItemSelectedListener { item ->
                 onNavDestinationSelected(
@@ -1744,17 +1783,8 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
 
         binding?.navRailView?.apply {
-            if (isLayout(PHONE)) {
-                itemRippleColor = rippleColor
-                itemActiveIndicatorColor = rippleColor
-            } else {
-                val rippleColor = ColorStateList.valueOf(getResourceColor(R.attr.textColor, 1.0f))
-                val rippleColorTransparent =
-                    ColorStateList.valueOf(getResourceColor(R.attr.textColor, 0.2f))
-                itemSpacing = 12.toPx // expandedItemSpacing does not have an attr
-                itemRippleColor = rippleColorTransparent
-                itemActiveIndicatorColor = rippleColor
-            }
+            itemRippleColor = rippleColor
+            itemActiveIndicatorColor = rippleColor
             setupWithNavController(navController)
             /*if (isLayout(TV or EMULATOR)) {
                 background?.alpha = 200

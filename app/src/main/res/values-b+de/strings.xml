@@ -30,8 +30,7 @@
     <string name="new_update_format" formatted="true">Neues Update gefunden! \n%1$s -&gt; %2$s</string>
     <string name="filler" formatted="true">Füller</string>
     <string name="duration_format" formatted="true">%d Min</string>
-    <string name="app_name">DE-FLIX GPR</string>
-    <string name="play_with_app_name">Mit DE-FLIX GPR abspielen</string>
+    <string name="play_with_app_name">Mit DE FLIX GPR abspielen</string>
     <string name="title_home">Startseite</string>
     <string name="title_search">Suche</string>
     <string name="title_downloads">Downloads</string>
@@ -204,7 +203,7 @@
     <string name="used_storage">Belegt</string>
     <string name="app_storage">App</string>
     <string name="movies">Filme</string>
-    <string name="tv_series">TV-Serien</string>
+    <string name="tv_series">Serien</string>
     <string name="cartoons">Trickfilme</string>
     <string name="anime">Anime</string>
     <string name="torrent">Torrents</string>
@@ -398,11 +397,11 @@
     <string name="plugins_downloaded" formatted="true">Heruntergeladen: %d</string>
     <string name="plugins_disabled" formatted="true">Deaktiviert: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Nicht heruntergeladen: %d</string>
-    <string name="blank_repo_message">DE-FLIX enthält bereits ausgewählte Anbieter. Falls keine Anbieter angezeigt werden, starte die App erneut oder prüfe deine Internetverbindung.</string>
+    <string name="blank_repo_message">DE FLIX GPR enthält bereits ausgewählte Anbieter. Falls keine Anbieter angezeigt werden, starte die App erneut oder prüfe deine Internetverbindung.</string>
     <string name="view_public_repositories_button">Community-Repositories anzeigen</string>
     <string name="view_public_repositories_button_short">Öffentliche Liste</string>
     <string name="uppercase_all_subtitles">Alle Untertitel in Großbuchstaben</string>
-    <string name="download_all_plugins_from_repo">DE-FLIX installiert die ausgewählten Erweiterungen bereits mit der App.</string>
+    <string name="download_all_plugins_from_repo">DE FLIX GPR installiert die ausgewählten Erweiterungen bereits mit der App.</string>
     <string name="single_plugin_disabled" formatted="true">%s (Deaktiviert)</string>
     <string name="tracks">Spuren</string>
     <string name="audio_tracks">Audiospuren</string>
@@ -560,14 +559,14 @@
     <string name="auto_rotate_video_desc">Automatisches Umschalten der Bildschirmausrichtung basierend auf der Videoausrichtung aktivieren</string>
     <string name="test_extensions">Teste alle Erweiterungen</string>
     <string name="test_extensions_summary">Dieser Test ist nur für Entwickler gedacht und bestimmt nicht die Funktionsfähigkeit einer Erweiterung.</string>
-    <string name="biometric_authentication_title">Entsperre DE-FLIX</string>
+    <string name="biometric_authentication_title">Entsperre DE FLIX GPR</string>
     <string name="biometric_setting">Sperre mit Biometric</string>
     <string name="password_pin_authentication_title">Passwort/PIN Authentifizierung</string>
     <string name="biometric_unsupported">Biometrische Authentifizierung wird auf diesem Gerät nicht unterstützt</string>
     <string name="biometric_setting_summary">Entsperre die App via Fingerabdruck, FaceID, PIN, Muster und Passwort.</string>
     <string name="unfavorite">kein Favorit</string>
     <string name="biometric_prompt_description">Dieser Bildschirm wurde nach einigen Fehlversuchen geschlossen. Starte die App neu.</string>
-    <string name="biometric_warning">Ihre DE-FLIX GPR-Daten wurden gesichert. Obwohl die Wahrscheinlichkeit dieses seltenen Falles sehr gering ist, verhalten sich alle Geräte unterschiedlich. Falls Sie im schlimmsten Fall den Zugriff zur App verlieren, löschen Sie die App-Daten vollständig und stellen Sie die Sicherung wieder her. Jegliche Unannehmlichkeiten, die Ihnen dadurch entstehen, bedauern wir sehr.</string>
+    <string name="biometric_warning">Ihre DE FLIX GPR-Daten wurden gesichert. Obwohl die Wahrscheinlichkeit dieses seltenen Falles sehr gering ist, verhalten sich alle Geräte unterschiedlich. Falls Sie im schlimmsten Fall den Zugriff zur App verlieren, löschen Sie die App-Daten vollständig und stellen Sie die Sicherung wieder her. Jegliche Unannehmlichkeiten, die Ihnen dadurch entstehen, bedauern wir sehr.</string>
     <string name="resume_remaining" formatted="true">%s \nausstehend</string>
     <string name="favorite">Favorit</string>
     <string name="toast_copied">Kopiert!</string>
@@ -581,7 +580,7 @@
     <string name="custom_media_singular">Medien</string>
     <string name="reset_btn">Zurücksetzen</string>
     <string name="app_unrestricted_toast">Akkuverbrauch der App ist bereits auf unbeschränkt eingestellt</string>
-    <string name="app_info_intent_error">Die App-Informationen von DE-FLIX können nicht geöffnet werden.</string>
+    <string name="app_info_intent_error">Die App-Informationen von DE FLIX GPR können nicht geöffnet werden.</string>
     <string name="next_season_episode_format" formatted="true">Staffel %1$d Episode %2$d wird veröffentlicht in</string>
     <string name="episode_upcoming_format" formatted="true">Wird veröffentlicht in %s</string>
     <string name="pref_category_security">Sicherheit</string>
@@ -601,8 +600,8 @@
     <string name="episode_action_cast_mirror">Cast-Mirror</string>
     <string name="test_warning">Warnung</string>
     <string name="device_pin_counter_text">Code läuft ab in %1$dm %2$ds</string>
-    <string name="cs3wiki">DE-FLIX GPR-Informationen</string>
-    <string name="battery_dialog_message">Um einen unterbrechungsfreien Download zu gewährleisten und Benachrichtigungen für abonnierte TV-Shows anzuzeigen, benötigt DE-FLIX GPR die Berechtigung, im Hintergrund ausgeführt zu werden. Beim drücken auf 𝙊𝙆 wird ein Dialog angezeigt. Bitte drücke ‚Erlauben‘.\n\nBitte beachte, dass dies nicht dazu führt, dass DE-FLIX GPR den Akku dauerhaft entlädt. Es läuft nur im Hintergrund, wenn es nötig ist, beispielsweise zum Empfang von Benachrichtigungen oder dem Download von Videos aus offiziellen Erweiterungen.</string>
+    <string name="cs3wiki">DE FLIX GPR-Informationen</string>
+    <string name="battery_dialog_message">Um einen unterbrechungsfreien Download zu gewährleisten und Benachrichtigungen für abonnierte TV-Shows anzuzeigen, benötigt DE FLIX GPR die Berechtigung, im Hintergrund ausgeführt zu werden. Beim drücken auf 𝙊𝙆 wird ein Dialog angezeigt. Bitte drücke ‚Erlauben‘.\n\nBitte beachte, dass dies nicht dazu führt, dass DE FLIX GPR den Akku dauerhaft entlädt. Es läuft nur im Hintergrund, wenn es nötig ist, beispielsweise zum Empfang von Benachrichtigungen oder dem Download von Videos aus offiziellen Erweiterungen.</string>
     <string name="delete_files">Dateien löschen</string>
     <string name="delete_format" formatted="true">Löschen (%1$d | %2$s)</string>
     <string name="select_all">Alle auswählen</string>
@@ -767,4 +766,16 @@
     <string name="edit_profile_image_default">Standardbilder</string>
     <string name="installed_plugins">Installierte Plugins</string>
     <string name="tunneled_playback">Getunnelte Wiedergabe</string>
+    <string name="error_file_io_toast">Fehler beim Schreiben der Datei. Versuche es mit einem neuen Download-Ordner.</string>
+    <string name="error_file_unknown_toast">Fehler beim Herunterladen der Datei. Versuche es noch einmal.</string>
+    <string name="error_file_invalid_toast">Die Download-Quelle ist ungültig. Versuche eine andere Quelle.</string>
+    <string name="error_settings_invalid_toast">Ungültige Download-Einstellungen.</string>
+    <string name="start_paused_settings">Videos pausiert starten</string>
+    <string name="start_paused_settings_des">Weniger Stress bei der Auswahl der Quelle</string>
+    <string name="compressor_setting_summary">Kompressor-Regler im Player anzeigen (gleicht laute und leise Töne aus)</string>
+    <string name="compressor_preset_dialog">Dialogverstärkung</string>
+    <string name="compressor_makeup_label">Pegelanhebung: +%d dB</string>
+    <string name="tunneled_playback_desc">Die getunnelte Wiedergabe kann Ruckler bei 4K-Videos verringern, auf nicht unterstützten Geräten aber auch Wiedergabeprobleme verursachen</string>
+    <string name="show_intro">Startanimation</string>
+    <string name="show_intro_des">Beim Start das Logo mit Ton anzeigen. Jede Taste überspringt es</string>
 </resources>

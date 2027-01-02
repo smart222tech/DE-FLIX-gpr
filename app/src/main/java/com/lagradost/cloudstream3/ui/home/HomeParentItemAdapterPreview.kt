@@ -1,5 +1,8 @@
 package com.lagradost.cloudstream3.ui.home
 
+import androidx.core.view.children
+import android.widget.LinearLayout
+import android.graphics.Rect
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
@@ -12,6 +15,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
@@ -58,6 +62,7 @@ import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialog
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showOptionSelectStringRes
 import com.lagradost.cloudstream3.utils.UIHelper.fixPaddingStatusbarMargin
 import com.lagradost.cloudstream3.utils.UIHelper.fixPaddingStatusbarView
+import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.UIHelper.populateChips
 import androidx.core.graphics.toColorInt
 import com.lagradost.cloudstream3.ui.setRecycledViewPool
@@ -133,6 +138,13 @@ class HomeParentItemAdapterPreview(
         accountViewModel: AccountViewModel,
     ) :
         ViewHolderState<Bundle>(binding) {
+
+        private companion object {
+            const val ROTATION_MS = 8000L
+
+            /** Every show has to be loaded first, so do not go through all of them */
+            const val MAX_ROTATION = 5
+        }
 
         override fun save(): Bundle =
             Bundle().apply {
@@ -404,6 +416,17 @@ class HomeParentItemAdapterPreview(
                 homePreviewTags.isGone =
                     item.tags.isNullOrEmpty()
 
+                homePreviewPlayBtt.setOnClickListener { view ->
+                    viewModel.click(
+                        LoadClickCallback(
+                            START_ACTION_RESUME_LATEST,
+                            view,
+                            position,
+                            item
+                        )
+                    )
+                }
+
                 homePreviewInfoBtt.setOnClickListener { view ->
                     viewModel.click(
                         LoadClickCallback(0, view, position, item)
@@ -490,10 +513,52 @@ class HomeParentItemAdapterPreview(
                     }
                     val item = previewAdapter.getItemOrNull(position) ?: return
                     onSelect(item, position)
+                    updateDots()
+                    scheduleRotation()
                 }
             }
 
+        private val rotateBanner = Runnable {
+            // Never change the show while the user is about to open it, or when it is not visible
+            val canRotate = previewViewpager.isShown && previewViewpager.hasWindowFocus() &&
+                    !previewViewpagerText.hasFocus() &&
+                    previewViewpager.getGlobalVisibleRect(Rect())
+            val count = minOf(previewAdapter.itemCount, MAX_ROTATION)
+            if (canRotate && count > 1) {
+                val next = previewViewpager.currentItem + 1
+                previewViewpager.setCurrentItem(if (next < count) next else 0, next < count)
+            }
+            scheduleRotation()
+        }
+
+        /** Shows the next show in the banner after a while, TV only */
+        private fun scheduleRotation() {
+            itemView.removeCallbacks(rotateBanner)
+            if (binding is FragmentHomeHeadTvBinding) {
+                itemView.postDelayed(rotateBanner, ROTATION_MS)
+            }
+        }
+
+        private fun updateDots() {
+            val dots = (binding as? FragmentHomeHeadTvBinding)?.homePreviewDots ?: return
+            val count = minOf(previewAdapter.itemCount, MAX_ROTATION)
+            val size = 7.toPx
+            while (dots.childCount < count) {
+                dots.addView(View(dots.context).apply {
+                    setBackgroundResource(R.drawable.banner_dot)
+                    layoutParams = LinearLayout.LayoutParams(size, size).apply { marginStart = size }
+                })
+            }
+            while (dots.childCount > count) dots.removeViewAt(dots.childCount - 1)
+            dots.children.forEachIndexed { index, dot ->
+                dot.isSelected = index == previewViewpager.currentItem
+            }
+            // The user can go further than the rotation does
+            dots.isVisible = count > 1 && previewViewpager.currentItem < count
+        }
+
         fun onViewDetachedFromWindow() {
+            itemView.removeCallbacks(rotateBanner)
             previewViewpager.unregisterOnPageChangeCallback(previewCallback)
         }
 
@@ -607,34 +672,36 @@ class HomeParentItemAdapterPreview(
                 // A workaround to the focus problem of always centering the view on focus
                 // as that causes higher android versions to stretch the ui when switching between shows
                 var lastFocusTimeoutMs = 0L
-                homePreviewInfoBtt.setOnFocusChangeListener { view, hasFocus ->
+                val centerBanner = View.OnFocusChangeListener { _, hasFocus ->
                     val lastFocusMs = lastFocusTimeoutMs
                     // Always reset timer, as we only want to update
                     // it if we have not interacted in half a second
                     lastFocusTimeoutMs = System.currentTimeMillis()
-                    if (!hasFocus) return@setOnFocusChangeListener
+                    if (!hasFocus) return@OnFocusChangeListener
                     if (lastFocusMs + 500L < System.currentTimeMillis()) {
-                        MainActivity.centerView(view)
+                        // The whole banner, as the buttons are at the bottom of it
+                        MainActivity.centerView(homePreviewBanner)
                     }
                 }
+                homePreviewPlayBtt.onFocusChangeListener = centerBanner
+                homePreviewInfoBtt.onFocusChangeListener = centerBanner
 
                 homePreviewHiddenNextFocus.setOnFocusChangeListener { _, hasFocus ->
                     if (!hasFocus) return@setOnFocusChangeListener
                     previewViewpager.setCurrentItem(previewViewpager.currentItem + 1, true)
-                    homePreviewInfoBtt.requestFocus()
+                    homePreviewPlayBtt.requestFocus()
                 }
 
                 homePreviewHiddenPrevFocus.setOnFocusChangeListener { _, hasFocus ->
                     if (!hasFocus) return@setOnFocusChangeListener
                     if (previewViewpager.currentItem <= 0) {
                         //Focus the Home item as the default focus will be the header item
-                        (activity as? MainActivity)?.binding?.navRailView?.findViewById<NavigationBarItemView>(
+                        (activity as? MainActivity)?.binding?.navView?.findViewById<NavigationBarItemView>(
                             R.id.navigation_home
                         )?.requestFocus()
                     } else {
                         previewViewpager.setCurrentItem(previewViewpager.currentItem - 1, true)
-                        binding.homePreviewInfoBtt.requestFocus()
-                        //binding.homePreviewPlayBtt.requestFocus()
+                        homePreviewPlayBtt.requestFocus()
                     }
                 }
             }
@@ -688,7 +755,7 @@ class HomeParentItemAdapterPreview(
                     previewViewpagerText.isVisible = true
                     alternativeAccountPadding?.isVisible = false
                     (binding as? FragmentHomeHeadTvBinding)?.apply {
-                        homePreviewInfoBtt.isVisible = true
+                        homePreviewBanner.isVisible = true
                     }
                     // Explicitly bind the current item to ensure instant loading
                     val currentPos = previewViewpager.currentItem
@@ -696,6 +763,7 @@ class HomeParentItemAdapterPreview(
                     if (item != null) {
                         onSelect(item, currentPos)
                     }
+                    itemView.post { updateDots() }
                 }
 
                 is Resource.Loading -> {
@@ -714,7 +782,9 @@ class HomeParentItemAdapterPreview(
                     previewViewpagerText.isVisible = false
                     alternativeAccountPadding?.isVisible = true
                     (binding as? FragmentHomeHeadTvBinding)?.apply {
-                        homePreviewInfoBtt.isVisible = false
+                        homePreviewBanner.isVisible = false
+                        // No banner to overlay, so make room for home_api_holder instead
+                        homeNonePadding.updateLayoutParams { height = 60.toPx }
                     }
                     //previewHeader.isVisible = false
                 }
@@ -786,6 +856,7 @@ class HomeParentItemAdapterPreview(
 
         fun onViewAttachedToWindow() {
             previewViewpager.registerOnPageChangeCallback(previewCallback)
+            scheduleRotation()
 
             previewViewpager.apply {
                 observe(viewModel.preview) {

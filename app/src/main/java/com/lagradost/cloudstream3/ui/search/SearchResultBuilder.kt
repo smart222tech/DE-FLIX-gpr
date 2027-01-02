@@ -33,6 +33,18 @@ import com.lagradost.cloudstream3.utils.getImageFromDrawable
 object SearchResultBuilder {
     private val showCache: MutableMap<String, Boolean> = mutableMapOf()
 
+    /** How much a card grows when it is focused by the remote */
+    private const val FOCUSED_SCALE = 1.1f
+    private const val FOCUS_ANIMATION_MS = 150L
+
+    private fun zoomOnFocus(view: View, focused: Boolean) {
+        if (!isLayout(TV)) return
+        val scale = if (focused) FOCUSED_SCALE else 1.0f
+        // Draw above the neighbouring cards
+        view.translationZ = if (focused) 1.0f else 0.0f
+        view.animate().scaleX(scale).scaleY(scale).setDuration(FOCUS_ANIMATION_MS).start()
+    }
+
     fun updateCache(context: Context?) {
         if (context == null) return
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
@@ -65,11 +77,18 @@ object SearchResultBuilder {
 
         val bg: CardView = itemView.findViewById(R.id.background_card)
 
-        val bar: ProgressBar? = itemView.findViewById(R.id.watchProgress)
+        // TV has a line along the bottom, phones a circle around the play icon
+        val line: ProgressBar? = itemView.findViewById(R.id.watch_progress_line)
+        val useLine = line != null && isLayout(TV)
+        line?.isVisible = false
+        itemView.findViewById<View>(R.id.watchProgress)?.isVisible = false
+        val bar: ProgressBar? = if (useLine) line else itemView.findViewById(R.id.watchProgress)
         val playImg: ImageView? = itemView.findViewById(R.id.search_item_download_play)
         val episodeText: TextView? = itemView.findViewById(R.id.episode_text)
 
         // Do logic
+
+        CardPreview.hide(itemView, newCard = card)
 
         bar?.isVisible = false
         playImg?.isVisible = false
@@ -139,6 +158,7 @@ object SearchResultBuilder {
         } else cardView.loadImage(R.drawable.default_cover)
 
         fun click(view: View?) {
+            CardPreview.hide(itemView)
             clickCallback.invoke(
                 SearchClickCallback(
                     if (card is DataStoreHelper.ResumeWatchingResult) SEARCH_ACTION_PLAY_FILE else SEARCH_ACTION_LOAD,
@@ -150,6 +170,7 @@ object SearchResultBuilder {
         }
 
         fun longClick(view: View?) {
+            CardPreview.hide(itemView)
             clickCallback.invoke(
                 SearchClickCallback(
                     SEARCH_ACTION_SHOW_METADATA,
@@ -238,6 +259,10 @@ object SearchResultBuilder {
         }*/
 
         itemView.setOnFocusChangeListener { view, b ->
+            zoomOnFocus(view, b)
+            if (isLayout(TV)) {
+                if (b) CardPreview.onFocus(view, card) else CardPreview.hide(view)
+            }
             focus(view, b)
         }
 
@@ -258,7 +283,7 @@ object SearchResultBuilder {
                     bar?.progress = (pos.position / 1000).toInt()
                     bar?.visibility = View.VISIBLE
                 }
-                playImg?.visibility = View.VISIBLE
+                playImg?.isVisible = !useLine
                 if (card.type?.isMovieType() == false && showEpisodeText) {
                     episodeText?.context?.getShortSeasonText(card.episode, card.season)?.let {text->
                         episodeText.text = text

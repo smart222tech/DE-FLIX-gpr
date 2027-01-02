@@ -94,6 +94,24 @@ interface GithubRepository {
     ): String
 }
 
+/**
+ * Compares the numbers of two versions like "v4.9.2" and "4.9.1".
+ * A candidate without any numbers is never newer.
+ * */
+fun isNewerVersion(candidate: String, current: String): Boolean {
+    fun parts(version: String) =
+        Regex("""\d+(\.\d+)*""").find(version)?.value?.split(".")?.map { it.toLongOrNull() ?: 0L }
+            .orEmpty()
+
+    val new = parts(candidate)
+    val old = parts(current)
+    for (i in 0 until maxOf(new.size, old.size)) {
+        val compared = (new.getOrNull(i) ?: 0L).compareTo(old.getOrNull(i) ?: 0L)
+        if (compared != 0) return compared > 0
+    }
+    return false
+}
+
 /** The digest pair to verify that a file is correctly downloaded */
 data class DigestPair(
     val algorithm: String,
@@ -290,8 +308,8 @@ class GithubViewModel(
             contentType = remoteContentType
         )
 
-        // If on stable, only check that the display name matches
-        if (!prerelease && release.displayName == versionName) {
+        // If on stable, only offer releases with a higher version than the installed one
+        if (!prerelease && !isNewerVersion(release.tagName, versionName)) {
             updateState {
                 copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
             }
