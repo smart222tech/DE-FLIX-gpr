@@ -191,6 +191,16 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- One dot for each show that the banner rotates between -->
+                <LinearLayout
+                    android:id="@+id/home_preview_dots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="@dimen/tv_side_margin"
+                    android:layout_marginBottom="36dp"
+                    android:orientation="horizontal" />
+
             </FrameLayout>
 
             <View
@@ -351,7 +361,11 @@
             android:layout_marginStart="@dimen/navbar_width"
             android:layout_marginEnd="0dp"
             android:background="?android:attr/selectableItemBackground"
-            android:padding="12dp"
+            android:paddingStart="@dimen/tv_side_margin"
+            android:paddingTop="14dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:textSize="20sp"
             android:text="@string/continue_watching"
             app:drawableTint="?attr/white" />
 
@@ -365,8 +379,8 @@
             android:nextFocusUp="@id/home_preview_play_btt"
             android:nextFocusDown="@id/home_type_holder"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="5dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/home_result_grid" />
 
@@ -500,8 +514,8 @@
 
             android:nextFocusDown="@id/home_child_recyclerview"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="5dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/home_result_grid" />
     </LinearLayout>

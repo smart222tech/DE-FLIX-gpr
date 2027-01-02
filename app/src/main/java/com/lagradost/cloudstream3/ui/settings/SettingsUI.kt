@@ -181,7 +181,7 @@ class SettingsUI : BasePreferenceFragmentCompat() {
             }
 
             val currentLayout =
-                settingsManager.getString(getString(R.string.primary_color_key), prefValues.first())
+                settingsManager.getString(getString(R.string.primary_color_key), "Red")
 
             activity?.showDialog(
                 prefNames.toList(),

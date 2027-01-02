@@ -1,5 +1,8 @@
 package com.lagradost.cloudstream3.ui.home
 
+import androidx.core.view.children
+import android.widget.LinearLayout
+import android.graphics.Rect
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
@@ -135,6 +138,13 @@ class HomeParentItemAdapterPreview(
         accountViewModel: AccountViewModel,
     ) :
         ViewHolderState<Bundle>(binding) {
+
+        private companion object {
+            const val ROTATION_MS = 8000L
+
+            /** Every show has to be loaded first, so do not go through all of them */
+            const val MAX_ROTATION = 5
+        }
 
         override fun save(): Bundle =
             Bundle().apply {
@@ -503,10 +513,52 @@ class HomeParentItemAdapterPreview(
                     }
                     val item = previewAdapter.getItemOrNull(position) ?: return
                     onSelect(item, position)
+                    updateDots()
+                    scheduleRotation()
                 }
             }
 
+        private val rotateBanner = Runnable {
+            // Never change the show while the user is about to open it, or when it is not visible
+            val canRotate = previewViewpager.isShown && previewViewpager.hasWindowFocus() &&
+                    !previewViewpagerText.hasFocus() &&
+                    previewViewpager.getGlobalVisibleRect(Rect())
+            val count = minOf(previewAdapter.itemCount, MAX_ROTATION)
+            if (canRotate && count > 1) {
+                val next = previewViewpager.currentItem + 1
+                previewViewpager.setCurrentItem(if (next < count) next else 0, next < count)
+            }
+            scheduleRotation()
+        }
+
+        /** Shows the next show in the banner after a while, TV only */
+        private fun scheduleRotation() {
+            itemView.removeCallbacks(rotateBanner)
+            if (binding is FragmentHomeHeadTvBinding) {
+                itemView.postDelayed(rotateBanner, ROTATION_MS)
+            }
+        }
+
+        private fun updateDots() {
+            val dots = (binding as? FragmentHomeHeadTvBinding)?.homePreviewDots ?: return
+            val count = minOf(previewAdapter.itemCount, MAX_ROTATION)
+            val size = 7.toPx
+            while (dots.childCount < count) {
+                dots.addView(View(dots.context).apply {
+                    setBackgroundResource(R.drawable.banner_dot)
+                    layoutParams = LinearLayout.LayoutParams(size, size).apply { marginStart = size }
+                })
+            }
+            while (dots.childCount > count) dots.removeViewAt(dots.childCount - 1)
+            dots.children.forEachIndexed { index, dot ->
+                dot.isSelected = index == previewViewpager.currentItem
+            }
+            // The user can go further than the rotation does
+            dots.isVisible = count > 1 && previewViewpager.currentItem < count
+        }
+
         fun onViewDetachedFromWindow() {
+            itemView.removeCallbacks(rotateBanner)
             previewViewpager.unregisterOnPageChangeCallback(previewCallback)
         }
 
@@ -711,6 +763,7 @@ class HomeParentItemAdapterPreview(
                     if (item != null) {
                         onSelect(item, currentPos)
                     }
+                    itemView.post { updateDots() }
                 }
 
                 is Resource.Loading -> {
@@ -803,6 +856,7 @@ class HomeParentItemAdapterPreview(
 
         fun onViewAttachedToWindow() {
             previewViewpager.registerOnPageChangeCallback(previewCallback)
+            scheduleRotation()
 
             previewViewpager.apply {
                 observe(viewModel.preview) {

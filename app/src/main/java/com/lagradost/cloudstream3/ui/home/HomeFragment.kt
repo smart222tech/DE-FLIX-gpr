@@ -743,7 +743,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     val toggleClock =
                         settingsManager.getBoolean(
                             getString(R.string.tv_layout_clock_key),
-                            false
+                            true
                         )
                     binding.homeClock.isVisible = toggleClock
                 } else {
@@ -1033,8 +1033,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     /** Shows the movie and series tabs over the banner when the source has both, TV only */
     private fun updateTypeTabs(rows: Collection<HomeViewModel.ExpandableHomepageList>) {
         val tabs = binding?.root?.findViewById<ViewGroup>(R.id.home_type_tabs) ?: return
-        val isUseful = isLayout(TV or EMULATOR) && HomeTypeFilter.isUseful(rows)
-        if (!isUseful) typeFilter = HomeTypeFilter.All
+        val available = HomeTypeFilter.available(rows)
+        val isUseful = isLayout(TV or EMULATOR) && available.isNotEmpty()
+        if (typeFilter !in available) typeFilter = HomeTypeFilter.All
 
         if (tabs.childCount == 0) {
             for (filter in HomeTypeFilter.entries) {
@@ -1059,7 +1060,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             }
         }
 
-        tabs.children.forEachIndexed { index, tab -> tab.isSelected = index == typeFilter.ordinal }
+        tabs.children.forEachIndexed { index, tab ->
+            tab.isSelected = index == typeFilter.ordinal
+            // The focus skips hidden tabs
+            tab.isVisible = HomeTypeFilter.entries[index] in available
+        }
         tabs.isVisible = isUseful
         updateTvMenuFocus()
     }

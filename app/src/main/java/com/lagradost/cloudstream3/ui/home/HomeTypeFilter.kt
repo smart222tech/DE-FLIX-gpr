@@ -12,7 +12,8 @@ enum class HomeTypeFilter(@StringRes val title: Int, private val types: Set<TvTy
     Series(
         R.string.tv_series,
         setOf(TvType.TvSeries, TvType.Anime, TvType.OVA, TvType.Cartoon, TvType.AsianDrama)
-    );
+    ),
+    Documentaries(R.string.documentaries, setOf(TvType.Documentary));
 
     fun matches(card: SearchResponse): Boolean = types == null || card.type in types
 
@@ -24,10 +25,13 @@ enum class HomeTypeFilter(@StringRes val title: Int, private val types: Set<TvTy
     }.filter { this == All || it.list.list.isNotEmpty() }
 
     companion object {
-        /** Only useful when the homepage has both movies and series */
-        fun isUseful(rows: Collection<HomeViewModel.ExpandableHomepageList>): Boolean {
+        /** The tabs with something in them, empty when there is nothing to choose between */
+        fun available(
+            rows: Collection<HomeViewModel.ExpandableHomepageList>
+        ): List<HomeTypeFilter> {
             val cards = rows.flatMap { it.list.list }
-            return cards.any(Movies::matches) && cards.any(Series::matches)
+            val tabs = entries.filter { it == All || cards.any(it::matches) }
+            return if (tabs.size > 2) tabs else emptyList()
         }
     }
 }

@@ -14,7 +14,11 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/navbar_width"
         android:layout_marginEnd="0dp"
-        android:padding="12dp"
+        android:paddingStart="@dimen/tv_side_margin"
+        android:paddingTop="14dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
+        android:textSize="20sp"
         tools:text="Trending" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -26,8 +30,8 @@
         android:descendantFocusability="afterDescendants"
         android:nextFocusUp="@id/home_child_more_info"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="5dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/home_result_grid" />
 </LinearLayout>

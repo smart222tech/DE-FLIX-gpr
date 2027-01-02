@@ -62,7 +62,7 @@ class SecurityPreferences(preferences: PreferenceStore) {
 
 class UIPreferences(preferences: PreferenceStore) {
     val primaryColor = preferences.getString(
-        "primary_color_key", "Normal"
+        "primary_color_key", "Red"
     )
     val theme = preferences.getString(
         "app_theme_key", "AmoledLight"
@@ -119,7 +119,7 @@ class UIPreferences(preferences: PreferenceStore) {
         "show_episode_text_key", true
     )
     val showClock = preferences.getBoolean(
-        "tv_layout_clock_key", false
+        "tv_layout_clock_key", true
     )
 
     val randomButtonEnabled = preferences.getBoolean(

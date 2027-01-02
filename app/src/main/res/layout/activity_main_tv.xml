@@ -57,6 +57,21 @@
             app:menu="@menu/bottom_nav_menu"
             app:paddingBottomSystemWindowInsets="false" />
 
+        <TextView
+            android:id="@+id/top_nav_brand"
+            android:layout_width="76dp"
+            android:layout_height="@dimen/top_nav_view_height"
+            android:layout_marginStart="@dimen/tv_side_margin"
+            android:gravity="center_vertical"
+            android:text="@string/app_name"
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="bold"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="9sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <LinearLayout
             android:id="@+id/cast_mini_controller_holder"
             android:layout_width="0dp"

@@ -77,7 +77,12 @@ object SearchResultBuilder {
 
         val bg: CardView = itemView.findViewById(R.id.background_card)
 
-        val bar: ProgressBar? = itemView.findViewById(R.id.watchProgress)
+        // TV has a line along the bottom, phones a circle around the play icon
+        val line: ProgressBar? = itemView.findViewById(R.id.watch_progress_line)
+        val useLine = line != null && isLayout(TV)
+        line?.isVisible = false
+        itemView.findViewById<View>(R.id.watchProgress)?.isVisible = false
+        val bar: ProgressBar? = if (useLine) line else itemView.findViewById(R.id.watchProgress)
         val playImg: ImageView? = itemView.findViewById(R.id.search_item_download_play)
         val episodeText: TextView? = itemView.findViewById(R.id.episode_text)
 
@@ -278,7 +283,7 @@ object SearchResultBuilder {
                     bar?.progress = (pos.position / 1000).toInt()
                     bar?.visibility = View.VISIBLE
                 }
-                playImg?.visibility = View.VISIBLE
+                playImg?.isVisible = !useLine
                 if (card.type?.isMovieType() == false && showEpisodeText) {
                     episodeText?.context?.getShortSeasonText(card.episode, card.season)?.let {text->
                         episodeText.text = text

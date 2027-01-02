@@ -561,6 +561,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             val isTopMenu = isLayout(TV or EMULATOR)
             navRailView.isVisible = isNavVisible && isLandscape() && !isTopMenu
             navView.isVisible = isNavVisible && (isTopMenu || !isLandscape())
+            root.findViewById<View>(R.id.top_nav_brand)?.isVisible = navView.isVisible
 
             /**
              * We need to make sure if we return to a sub-fragment,
