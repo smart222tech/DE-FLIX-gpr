@@ -453,6 +453,61 @@ data class ExtractedTrailerData(
     var subtitles: List<SubtitleFile> = emptyList(),
 )
 
+/** Resolves the trailers of a page into playable links, stops when at least [limit] are found */
+internal suspend fun extractTrailers(
+    loadResponse: LoadResponse,
+    limit: Int = 0
+): List<ExtractedTrailerData> =
+    coroutineScope {
+        val returnlist = ArrayList<ExtractedTrailerData>()
+        loadResponse.trailers.windowed(limit, limit, true).takeWhile { list ->
+            list.amap { trailerData ->
+                try {
+                    val links = arrayListOf<Pair<ExtractorLink, String>>()
+                    val subs = arrayListOf<SubtitleFile>()
+                    if (!loadExtractor(
+                            trailerData.extractorUrl,
+                            trailerData.referer,
+                            { subs.add(it) },
+                            {
+                                links.add(
+                                    Pair(
+                                        it,
+                                        trailerData.extractorUrl
+                                    )
+                                )
+                            }) && trailerData.raw
+                    ) {
+                        arrayListOf(
+                            Pair(
+                                newExtractorLink(
+                                    "",
+                                    "Trailer",
+                                    trailerData.extractorUrl,
+                                    type = INFER_TYPE
+                                ) {
+                                    this.referer = trailerData.referer ?: ""
+                                    this.quality = Qualities.Unknown.value
+                                    this.headers = trailerData.headers
+                                }, trailerData.extractorUrl
+                            )
+                        ) to arrayListOf()
+                    } else {
+                        links to subs
+                    }
+                } catch (e: Throwable) {
+                    logError(e)
+                    null
+                }
+            }.filterNotNull().map { (links, subs) -> ExtractedTrailerData(links, subs) }.let {
+                returnlist.addAll(it)
+            }
+
+            returnlist.size < limit
+        }
+        return@coroutineScope returnlist
+    }
+
 class ResultViewModel2 : ViewModel() {
     private var currentResponse: LoadResponse? = null
     var EPISODE_RANGE_SIZE: Int = 20
@@ -2440,67 +2495,12 @@ class ResultViewModel2 : ViewModel() {
 
     private fun loadTrailers(loadResponse: LoadResponse) = ioSafe {
         _trailers.postValue(
-            getTrailers(
+            extractTrailers(
                 loadResponse,
                 3
             )
         ) // we dont want to fetch too many trailers
     }
-
-    private suspend fun getTrailers(
-        loadResponse: LoadResponse,
-        limit: Int = 0
-    ): List<ExtractedTrailerData> =
-        coroutineScope {
-            val returnlist = ArrayList<ExtractedTrailerData>()
-            loadResponse.trailers.windowed(limit, limit, true).takeWhile { list ->
-                list.amap { trailerData ->
-                    try {
-                        val links = arrayListOf<Pair<ExtractorLink, String>>()
-                        val subs = arrayListOf<SubtitleFile>()
-                        if (!loadExtractor(
-                                trailerData.extractorUrl,
-                                trailerData.referer,
-                                { subs.add(it) },
-                                {
-                                    links.add(
-                                        Pair(
-                                            it,
-                                            trailerData.extractorUrl
-                                        )
-                                    )
-                                }) && trailerData.raw
-                        ) {
-                            arrayListOf(
-                                Pair(
-                                    newExtractorLink(
-                                        "",
-                                        "Trailer",
-                                        trailerData.extractorUrl,
-                                        type = INFER_TYPE
-                                    ) {
-                                        this.referer = trailerData.referer ?: ""
-                                        this.quality = Qualities.Unknown.value
-                                        this.headers = trailerData.headers
-                                    }, trailerData.extractorUrl
-                                )
-                            ) to arrayListOf()
-                        } else {
-                            links to subs
-                        }
-                    } catch (e: Throwable) {
-                        logError(e)
-                        null
-                    }
-                }.filterNotNull().map { (links, subs) -> ExtractedTrailerData(links, subs) }.let {
-                    returnlist.addAll(it)
-                }
-
-                returnlist.size < limit
-            }
-            return@coroutineScope returnlist
-        }
-
 
     // this instantly updates the metadata on the page
     private fun postPage(loadResponse: LoadResponse, apiRepository: APIRepository) {

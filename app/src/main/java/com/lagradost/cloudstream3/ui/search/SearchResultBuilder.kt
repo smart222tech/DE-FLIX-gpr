@@ -83,6 +83,8 @@ object SearchResultBuilder {
 
         // Do logic
 
+        CardPreview.hide(itemView, newCard = card)
+
         bar?.isVisible = false
         playImg?.isVisible = false
         textIsDub?.isVisible = false
@@ -151,6 +153,7 @@ object SearchResultBuilder {
         } else cardView.loadImage(R.drawable.default_cover)
 
         fun click(view: View?) {
+            CardPreview.hide(itemView)
             clickCallback.invoke(
                 SearchClickCallback(
                     if (card is DataStoreHelper.ResumeWatchingResult) SEARCH_ACTION_PLAY_FILE else SEARCH_ACTION_LOAD,
@@ -162,6 +165,7 @@ object SearchResultBuilder {
         }
 
         fun longClick(view: View?) {
+            CardPreview.hide(itemView)
             clickCallback.invoke(
                 SearchClickCallback(
                     SEARCH_ACTION_SHOW_METADATA,
@@ -251,6 +255,9 @@ object SearchResultBuilder {
 
         itemView.setOnFocusChangeListener { view, b ->
             zoomOnFocus(view, b)
+            if (isLayout(TV)) {
+                if (b) CardPreview.onFocus(view, card) else CardPreview.hide(view)
+            }
             focus(view, b)
         }
 

@@ -799,7 +799,7 @@ class CS3IPlayer : IPlayer {
             }
         }
 
-        private fun createVideoSource(
+        internal fun createVideoSource(
             link: ExtractorLink,
             engine: CronetEngine?,
             interceptor: Interceptor?,
