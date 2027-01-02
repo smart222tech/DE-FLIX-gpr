@@ -770,6 +770,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
                         val view = recyclerView.findViewHolderForAdapterPosition(0)?.itemView
                         val scrollParent = binding.homeApiHolder
+                        val topStartHolder =
+                            binding.root.findViewById<View>(R.id.home_top_start_holder)
+                        topStartHolder?.isVisible = view != null
 
                         if (view == null) {
                             // The first view is not visible, so we can assume we have scrolled past it
@@ -788,11 +791,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             scrollParent.isVisible = true
                             scrollParent.translationY = view.top.toFloat()
 
-                            // Move the TV layout real time clock out of the way too
-                            // We check if we have the correct layout and if the clock is enabled
-                            if(isLayout(TV) && binding.homeClock.isVisible) {
-                                binding.homeClock.translationY = view.top.toFloat()
-                            }
+                            // Move the TV layout clock and type tabs out of the way too
+                            topStartHolder?.translationY = view.top.toFloat()
                         }
                     }
                     super.onScrolled(recyclerView, dx, dy)
@@ -829,6 +829,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
 
         observe(homeViewModel.apiName) { apiName ->
+            if (currentApiName != apiName) typeFilter = HomeTypeFilter.All
             currentApiName = apiName
             updateSourceRow()
             val displayApiName = context?.getDisplayName(apiName) ?: apiName
@@ -851,11 +852,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 when (data) {
                     is Resource.Success -> {
                         val d = data.value
-                        (homeMasterRecycler.adapter as? ParentItemAdapter)?.submitList(d.values.map {
-                            it.copy(
-                                list = it.list.copy(list = it.list.list.toMutableList())
-                            )
-                        })
+                        updateTypeTabs(d.values)
+                        (homeMasterRecycler.adapter as? ParentItemAdapter)
+                            ?.submitList(typeFilter.apply(d.values))
 
                         saveHomepageToTV(d)
 
@@ -1011,7 +1010,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val sources = binding?.root?.findViewById<ViewGroup>(R.id.home_source_buttons)
         val source = sources?.children?.run { firstOrNull { it.isSelected } ?: firstOrNull() }
         sources?.children?.forEach { it.nextFocusDownId = target }
-        holder?.children?.forEach {
+        val tabs = binding?.root?.findViewById<ViewGroup>(R.id.home_type_tabs)
+        val tab = tabs?.takeIf { it.isVisible }?.children?.firstOrNull { it.isSelected }
+        banner?.nextFocusUpId = tab?.id ?: R.id.home_change_api
+        binding?.homeChangeApi?.nextFocusLeftId =
+            if (tab != null) tabs.children.last().id else R.id.navigation_home
+
+        (holder?.children.orEmpty() + tabs?.children.orEmpty()).forEach {
             it.nextFocusUpId = source?.id ?: R.id.navigation_home
             // The banner is hidden while it loads, and a hidden button must not get the focus
             it.nextFocusDownId =
@@ -1021,6 +1026,42 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         for (item in menuView.menu.children) {
             menuView.findViewById<View>(item.itemId)?.nextFocusDownId = source?.id ?: target
         }
+    }
+
+    private var typeFilter = HomeTypeFilter.All
+
+    /** Shows the movie and series tabs over the banner when the source has both, TV only */
+    private fun updateTypeTabs(rows: Collection<HomeViewModel.ExpandableHomepageList>) {
+        val tabs = binding?.root?.findViewById<ViewGroup>(R.id.home_type_tabs) ?: return
+        val isUseful = isLayout(TV or EMULATOR) && HomeTypeFilter.isUseful(rows)
+        if (!isUseful) typeFilter = HomeTypeFilter.All
+
+        if (tabs.childCount == 0) {
+            for (filter in HomeTypeFilter.entries) {
+                val tab = LayoutInflater.from(tabs.context)
+                    .inflate(R.layout.home_source_button, tabs, false) as TextView
+                tab.id = View.generateViewId()
+                tab.setText(filter.title)
+                tab.setOnClickListener {
+                    typeFilter = filter
+                    val data = (homeViewModel.page.value as? Resource.Success)?.value
+                        ?: return@setOnClickListener
+                    updateTypeTabs(data.values)
+                    (binding?.homeMasterRecycler?.adapter as? ParentItemAdapter)
+                        ?.submitList(typeFilter.apply(data.values))
+                }
+                tabs.addView(tab)
+            }
+            val views = tabs.children.toList()
+            views.forEachIndexed { index, view ->
+                view.nextFocusLeftId = views[maxOf(index - 1, 0)].id
+                view.nextFocusRightId = views.getOrNull(index + 1)?.id ?: R.id.home_change_api
+            }
+        }
+
+        tabs.children.forEachIndexed { index, tab -> tab.isSelected = index == typeFilter.ordinal }
+        tabs.isVisible = isUseful
+        updateTvMenuFocus()
     }
 
     /** Plugins are loaded in the background, so this is not called on the main thread */
@@ -1111,6 +1152,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             }
             // Case 2: Focus is on plugin selector, source row or nearby buttons -> Move to home navigation
             (currentFocus.parent as? View)?.id == R.id.home_source_buttons ||
+            (currentFocus.parent as? View)?.id == R.id.home_type_tabs ||
             currentFocus.id == R.id.home_change_api ||
             currentFocus.id == R.id.home_preview_reload_provider ||
             currentFocus.id == R.id.home_preview_search_button -> {

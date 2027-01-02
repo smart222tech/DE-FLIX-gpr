@@ -168,6 +168,15 @@
         tools:listitem="@layout/homepage_parent_tv"
         tools:visibility="gone" />
 
+    <LinearLayout
+        android:id="@+id/home_top_start_holder"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="start"
+        android:layout_margin="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
     <TextClock
             android:id="@+id/home_clock"
             android:layout_width="wrap_content"
@@ -181,12 +190,22 @@
             android:fontFamily="@font/google_sans"
             android:textStyle="bold"
             android:gravity="start"
-            android:layout_gravity="start"
-            android:layout_margin="20dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="16dp"
             android:shadowColor="#B0000000"
             android:shadowDx="0"
             android:shadowDy="2"
             android:shadowRadius="4" />
+
+        <!-- All, movies and series, filled in by HomeFragment.updateTypeTabs -->
+        <LinearLayout
+            android:id="@+id/home_type_tabs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/home_api_holder"
